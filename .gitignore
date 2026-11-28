@@ -4,6 +4,7 @@
 *.java
 *.class
 *.jar
+!/runtime/hgdb-service.jar
 *.tgz
 *.zip
 .env

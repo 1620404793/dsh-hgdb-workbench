@@ -89,6 +89,18 @@ dsh web: http://192.168.x.x:3080/?token=xxxxxxxx
 
 ### 2.4 从插件市场安装
 
+桌面版在「插件 → 添加插件」中输入以下公仓地址即可安装，安装完成后选择「立即启用」：
+
+```text
+https://github.com/1620404793/dsh-hgdb-workbench.git#feature_hg
+```
+
+也可通过 CLI 安装到指定 profile：
+
+```bash
+dsh plugin --profile <profile> add 'https://github.com/1620404793/dsh-hgdb-workbench.git#feature_hg'
+```
+
 发行包名为 `dsh-hgdb-workbench`。发布到 npm 后，可在目标 Harness profile 中执行：
 
 ```bash

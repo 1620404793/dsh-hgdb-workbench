@@ -4,7 +4,7 @@
   "sourceBranch": "feature_hg",
   "distribution": "npm",
   "published": false,
-  "bundleBytes": 57005464,
+  "bundleBytes": 57005908,
   "service": {
     "url": "https://github.com/1620404793/dsh-hgdb-workbench/releases/download/v0.1.1/hgdb-service-0.1.1.jar",
     "bundledPath": "runtime/hgdb-service.jar",
