@@ -1,4 +1,4 @@
-# HGDB Agent Suite
+# dsh hgdb workbench
 
 面向瀚高数据库（HighGo Database）的数据库评估与管理工作台。以 DSH（DeepSeek Harness）插件形式交付，提供一个本地 Web 界面、一个受管 Java 服务，以及四个领域 Agent。
 

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "HGDB Workbench",
+    "title": "dsh-hgdb-workbench",
     "description": "Database workbench for DeepSeek Harness."
   }
 }
