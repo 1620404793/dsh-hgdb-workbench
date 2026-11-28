@@ -3,7 +3,7 @@
     "platform": "darwin-arm64",
     "javaMajor": 17,
     "installation": "host-provision",
-    "validation": "DESKTOP_RC5_GIT_INSTALL_PASSED"
+    "validation": "DESKTOP_RC5_JDK_INSTALL_PASSED"
   },
   {
     "platform": "darwin-x64",

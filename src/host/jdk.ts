@@ -3,8 +3,10 @@ import { createHash, randomUUID } from "node:crypto";
 import { createReadStream } from "node:fs";
 import {
   access,
+  lstat,
   mkdir,
   readFile,
+  readdir,
   rename,
   rm,
   stat,
@@ -13,6 +15,7 @@ import {
 import { dirname, join } from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
+import { setTimeout as delay } from "node:timers/promises";
 import { downloadArtifact } from "./download.ts";
 
 const run = promisify(execFile);
@@ -288,6 +291,20 @@ async function digestFile(path: string): Promise<string> {
   return hash.digest("hex");
 }
 
+async function reusableArchive(root: string, artifact: JdkPlatformArtifact): Promise<string | undefined> {
+  for (const file of await readdir(root, { withFileTypes: true })) {
+    if (!file.isFile() || !file.name.endsWith(`-${artifact.file}.verified`)) continue;
+    const path = join(root, file.name.slice(0, -".verified".length));
+    try {
+      const info = await lstat(path);
+      if (info.isFile() && info.size === artifact.bytes &&
+          await readFile(path + ".verified", "utf8") === artifact.sha256 &&
+          await digestFile(path) === artifact.sha256) return path;
+    } catch { continue; }
+  }
+  return undefined;
+}
+
 /**
  * Downloads and extracts the contracted JDK for this platform into the shared
  * managed directory. Idempotent: a verified installation is reused as-is.
@@ -322,19 +339,23 @@ export async function provisionJdk(options: {
 
   await mkdir(managedDir, { recursive: true, mode: 0o700 });
   const installation = randomUUID();
-  const archivePath = join(managedDir, `${installation}-${artifact.file}`);
-  onProgress?.(`正在下载 ${contract.vendor} ${contract.version}`);
-
-  await downloadArtifact({ url: contract.baseUrl + artifact.file, bytes: artifact.bytes,
-    sha256: artifact.sha256 }, archivePath, options.signal);
+  options.signal?.throwIfAborted();
+  const cached = await reusableArchive(managedDir, artifact);
+  const archivePath = cached ?? join(managedDir, `${installation}-${artifact.file}`);
+  if (cached) onProgress?.("正在使用已校验的 JDK 安装包");
+  else {
+    onProgress?.(`正在下载 ${contract.vendor} ${contract.version}`);
+    await downloadArtifact({ url: contract.baseUrl + artifact.file, bytes: artifact.bytes,
+      sha256: artifact.sha256 }, archivePath, options.signal);
+  }
 
   // Extract into a staging directory so an interrupted run cannot leave a
   // half-populated home that later resolves as valid.
   const staging = `${target}.staging-${installation}`;
-  await rm(staging, { recursive: true, force: true });
-  await mkdir(staging, { recursive: true, mode: 0o700 });
-  onProgress?.("正在解压 JDK");
+  let installed: ResolvedJdk | undefined;
   try {
+    await mkdir(staging, { recursive: true, mode: 0o700 });
+    onProgress?.("正在解压 JDK");
     if (artifact.archive === "zip")
       await run(
         "powershell.exe",
@@ -359,48 +380,48 @@ export async function provisionJdk(options: {
         timeout: 300_000,
         signal: options.signal,
       });
-    const staged = await inspectHome(
-      join(staging, artifact.homePrefix),
-      contract,
-      "MANAGED",
-      artifact.javaRelativePath,
-    );
-    if (!staged)
+    const stagedHome = join(staging, artifact.homePrefix);
+    const stagedVersion = await readRelease(stagedHome);
+    await access(join(stagedHome, artifact.javaRelativePath));
+    if (!stagedVersion)
       throw new Error("解压后的 JDK 缺少 release 文件，安装包不完整");
-    if (!staged.exact)
+    if (stagedVersion !== contract.implementorVersion)
       throw new Error(
-        `JDK 版本不符：期望 ${contract.implementorVersion}，实际 ${staged.version}`,
+        `JDK 版本不符：期望 ${contract.implementorVersion}，实际 ${stagedVersion}`,
       );
+    if (key !== "win32-x64" && !await inspectHome(stagedHome, contract, "MANAGED", artifact.javaRelativePath))
+      throw new Error("解压后的 JDK 无法运行或 CPU 架构不符");
     try {
       await stat(target);
       const concurrent = await inspectHome(expectedHome, contract, "MANAGED", artifact.javaRelativePath);
-      if (concurrent?.exact) return concurrent;
+      if (concurrent?.exact) { installed = concurrent; return installed; }
       throw new Error("已有运行时内容不同；请使用新的缓存目录，禁止覆盖正在使用的 JDK");
     } catch (error) {
       if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
     }
-    options.signal?.throwIfAborted();
-    try { await rename(staging, target); }
-    catch (error) {
-      const concurrent = await inspectHome(expectedHome, contract, "MANAGED", artifact.javaRelativePath);
-      if (concurrent?.exact) return concurrent;
-      throw error;
+    for (let attempt = 0; ; attempt++) {
+      options.signal?.throwIfAborted();
+      try { await rename(staging, target); break; }
+      catch (error) {
+        const concurrent = await inspectHome(expectedHome, contract, "MANAGED", artifact.javaRelativePath);
+        if (concurrent?.exact) { installed = concurrent; return installed; }
+        if (key !== "win32-x64" || !["EPERM", "EACCES", "EBUSY"].includes((error as NodeJS.ErrnoException).code ?? "")) throw error;
+        if (attempt >= 7) throw new Error("JDK 缓存目录被占用或不可写，请稍后重试", { cause: error });
+        onProgress?.("正在等待 JDK 目录可用");
+        await delay(Math.min(250 * 2 ** attempt, 2000), undefined, { signal: options.signal });
+      }
     }
+    installed = await inspectHome(expectedHome, contract, "MANAGED", artifact.javaRelativePath);
+    if (!installed?.exact) throw new Error("JDK 安装后校验失败，请重试或设置 HGDB_JAVA_BIN");
+    onProgress?.(`JDK ${contract.version} 已就绪`);
+    return installed;
+  } catch (error) {
+    if (!cached) await writeFile(archivePath + ".verified", artifact.sha256, { mode: 0o600, flag: "wx" }).catch(() => undefined);
+    throw error;
   } finally {
-    await rm(staging, { recursive: true, force: true });
-    await rm(archivePath, { force: true });
+    await rm(staging, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => undefined);
+    if (installed?.exact && !cached) await rm(archivePath, { force: true }).catch(() => undefined);
   }
-
-  const installed = await inspectHome(
-    expectedHome,
-    contract,
-    "MANAGED",
-    artifact.javaRelativePath,
-  );
-  if (!installed)
-    throw new Error("JDK 安装后校验失败，请重试或设置 HGDB_JAVA_BIN");
-  onProgress?.(`JDK ${contract.version} 已就绪`);
-  return installed;
 }
 
 export { digestFile, stat };

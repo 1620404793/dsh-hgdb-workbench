@@ -4,7 +4,7 @@ import { readFile as readFile4 } from "node:fs/promises";
 import { Readable } from "node:stream";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
 import { join as join4 } from "node:path";
-import { setTimeout as delay2 } from "node:timers/promises";
+import { setTimeout as delay3 } from "node:timers/promises";
 
 // src/host/gateway-auth.ts
 function ownerRequestRejection(request, peer, connection) {
@@ -549,17 +549,22 @@ function classify(error) {
 // src/host/jdk.ts
 import { execFile } from "node:child_process";
 import { createHash as createHash4, randomUUID as randomUUID2 } from "node:crypto";
+import { createReadStream as createReadStream2 } from "node:fs";
 import {
   access,
+  lstat as lstat2,
   mkdir as mkdir3,
   readFile as readFile3,
+  readdir as readdir2,
   rename as rename2,
   rm as rm4,
-  stat as stat2
+  stat as stat2,
+  writeFile as writeFile2
 } from "node:fs/promises";
 import { dirname, join as join3 } from "node:path";
 import { promisify } from "node:util";
 import { fileURLToPath } from "node:url";
+import { setTimeout as delay2 } from "node:timers/promises";
 var run = promisify(execFile);
 async function loadContract() {
   const candidates = [
@@ -727,6 +732,24 @@ async function probeSystemJdk(contract) {
     return void 0;
   }
 }
+async function digestFile(path) {
+  const hash2 = createHash4("sha256");
+  for await (const chunk of createReadStream2(path)) hash2.update(chunk);
+  return hash2.digest("hex");
+}
+async function reusableArchive(root, artifact) {
+  for (const file of await readdir2(root, { withFileTypes: true })) {
+    if (!file.isFile() || !file.name.endsWith(`-${artifact.file}.verified`)) continue;
+    const path = join3(root, file.name.slice(0, -".verified".length));
+    try {
+      const info = await lstat2(path);
+      if (info.isFile() && info.size === artifact.bytes && await readFile3(path + ".verified", "utf8") === artifact.sha256 && await digestFile(path) === artifact.sha256) return path;
+    } catch {
+      continue;
+    }
+  }
+  return void 0;
+}
 async function provisionJdk(options) {
   const { contract, managedDir, onProgress } = options;
   const key = platformKey();
@@ -748,18 +771,23 @@ async function provisionJdk(options) {
   if (existing?.exact) return existing;
   await mkdir3(managedDir, { recursive: true, mode: 448 });
   const installation = randomUUID2();
-  const archivePath = join3(managedDir, `${installation}-${artifact.file}`);
-  onProgress?.(`\u6B63\u5728\u4E0B\u8F7D ${contract.vendor} ${contract.version}`);
-  await downloadArtifact({
-    url: contract.baseUrl + artifact.file,
-    bytes: artifact.bytes,
-    sha256: artifact.sha256
-  }, archivePath, options.signal);
+  options.signal?.throwIfAborted();
+  const cached = await reusableArchive(managedDir, artifact);
+  const archivePath = cached ?? join3(managedDir, `${installation}-${artifact.file}`);
+  if (cached) onProgress?.("\u6B63\u5728\u4F7F\u7528\u5DF2\u6821\u9A8C\u7684 JDK \u5B89\u88C5\u5305");
+  else {
+    onProgress?.(`\u6B63\u5728\u4E0B\u8F7D ${contract.vendor} ${contract.version}`);
+    await downloadArtifact({
+      url: contract.baseUrl + artifact.file,
+      bytes: artifact.bytes,
+      sha256: artifact.sha256
+    }, archivePath, options.signal);
+  }
   const staging = `${target}.staging-${installation}`;
-  await rm4(staging, { recursive: true, force: true });
-  await mkdir3(staging, { recursive: true, mode: 448 });
-  onProgress?.("\u6B63\u5728\u89E3\u538B JDK");
+  let installed;
   try {
+    await mkdir3(staging, { recursive: true, mode: 448 });
+    onProgress?.("\u6B63\u5728\u89E3\u538B JDK");
     if (artifact.archive === "zip")
       await run(
         "powershell.exe",
@@ -784,48 +812,56 @@ async function provisionJdk(options) {
         timeout: 3e5,
         signal: options.signal
       });
-    const staged = await inspectHome(
-      join3(staging, artifact.homePrefix),
-      contract,
-      "MANAGED",
-      artifact.javaRelativePath
-    );
-    if (!staged)
+    const stagedHome = join3(staging, artifact.homePrefix);
+    const stagedVersion = await readRelease(stagedHome);
+    await access(join3(stagedHome, artifact.javaRelativePath));
+    if (!stagedVersion)
       throw new Error("\u89E3\u538B\u540E\u7684 JDK \u7F3A\u5C11 release \u6587\u4EF6\uFF0C\u5B89\u88C5\u5305\u4E0D\u5B8C\u6574");
-    if (!staged.exact)
+    if (stagedVersion !== contract.implementorVersion)
       throw new Error(
-        `JDK \u7248\u672C\u4E0D\u7B26\uFF1A\u671F\u671B ${contract.implementorVersion}\uFF0C\u5B9E\u9645 ${staged.version}`
+        `JDK \u7248\u672C\u4E0D\u7B26\uFF1A\u671F\u671B ${contract.implementorVersion}\uFF0C\u5B9E\u9645 ${stagedVersion}`
       );
+    if (key !== "win32-x64" && !await inspectHome(stagedHome, contract, "MANAGED", artifact.javaRelativePath))
+      throw new Error("\u89E3\u538B\u540E\u7684 JDK \u65E0\u6CD5\u8FD0\u884C\u6216 CPU \u67B6\u6784\u4E0D\u7B26");
     try {
       await stat2(target);
       const concurrent = await inspectHome(expectedHome, contract, "MANAGED", artifact.javaRelativePath);
-      if (concurrent?.exact) return concurrent;
+      if (concurrent?.exact) {
+        installed = concurrent;
+        return installed;
+      }
       throw new Error("\u5DF2\u6709\u8FD0\u884C\u65F6\u5185\u5BB9\u4E0D\u540C\uFF1B\u8BF7\u4F7F\u7528\u65B0\u7684\u7F13\u5B58\u76EE\u5F55\uFF0C\u7981\u6B62\u8986\u76D6\u6B63\u5728\u4F7F\u7528\u7684 JDK");
     } catch (error) {
       if (error.code !== "ENOENT") throw error;
     }
-    options.signal?.throwIfAborted();
-    try {
-      await rename2(staging, target);
-    } catch (error) {
-      const concurrent = await inspectHome(expectedHome, contract, "MANAGED", artifact.javaRelativePath);
-      if (concurrent?.exact) return concurrent;
-      throw error;
+    for (let attempt = 0; ; attempt++) {
+      options.signal?.throwIfAborted();
+      try {
+        await rename2(staging, target);
+        break;
+      } catch (error) {
+        const concurrent = await inspectHome(expectedHome, contract, "MANAGED", artifact.javaRelativePath);
+        if (concurrent?.exact) {
+          installed = concurrent;
+          return installed;
+        }
+        if (key !== "win32-x64" || !["EPERM", "EACCES", "EBUSY"].includes(error.code ?? "")) throw error;
+        if (attempt >= 7) throw new Error("JDK \u7F13\u5B58\u76EE\u5F55\u88AB\u5360\u7528\u6216\u4E0D\u53EF\u5199\uFF0C\u8BF7\u7A0D\u540E\u91CD\u8BD5", { cause: error });
+        onProgress?.("\u6B63\u5728\u7B49\u5F85 JDK \u76EE\u5F55\u53EF\u7528");
+        await delay2(Math.min(250 * 2 ** attempt, 2e3), void 0, { signal: options.signal });
+      }
     }
+    installed = await inspectHome(expectedHome, contract, "MANAGED", artifact.javaRelativePath);
+    if (!installed?.exact) throw new Error("JDK \u5B89\u88C5\u540E\u6821\u9A8C\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5\u6216\u8BBE\u7F6E HGDB_JAVA_BIN");
+    onProgress?.(`JDK ${contract.version} \u5DF2\u5C31\u7EEA`);
+    return installed;
+  } catch (error) {
+    if (!cached) await writeFile2(archivePath + ".verified", artifact.sha256, { mode: 384, flag: "wx" }).catch(() => void 0);
+    throw error;
   } finally {
-    await rm4(staging, { recursive: true, force: true });
-    await rm4(archivePath, { force: true });
+    await rm4(staging, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 }).catch(() => void 0);
+    if (installed?.exact && !cached) await rm4(archivePath, { force: true }).catch(() => void 0);
   }
-  const installed = await inspectHome(
-    expectedHome,
-    contract,
-    "MANAGED",
-    artifact.javaRelativePath
-  );
-  if (!installed)
-    throw new Error("JDK \u5B89\u88C5\u540E\u6821\u9A8C\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5\u6216\u8BBE\u7F6E HGDB_JAVA_BIN");
-  onProgress?.(`JDK ${contract.version} \u5DF2\u5C31\u7EEA`);
-  return installed;
 }
 
 // src/host/index.ts
@@ -937,7 +973,7 @@ async function apply(ctx, config) {
       } catch (error) {
         const locked = error instanceof Error && /数据目录已有运行中的服务/u.test(error.message);
         if (!locked || attempt >= attempts) throw error;
-        await delay2(250 * attempt);
+        await delay3(250 * attempt);
       }
     }
   }
