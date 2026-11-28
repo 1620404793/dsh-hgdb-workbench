@@ -2,41 +2,31 @@
   {
     "platform": "darwin-arm64",
     "javaMajor": 17,
-    "jdkVersion": "17.0.21.1.2",
-    "jdkArchiveSha256": "111f743800958e4b013f46a53c7f86dd43a0815a0ca8407a52ed699d2d855b60",
-    "installation": "manual-platform-tarball",
-    "validation": "MACOS_ARM64_SMOKE"
+    "installation": "host-provision",
+    "validation": "DESKTOP_RC5_LOCAL_REGISTRY_PASSED"
   },
   {
     "platform": "darwin-x64",
     "javaMajor": 17,
-    "jdkVersion": "17.0.21.1.2",
-    "jdkArchiveSha256": "015521f588ea39cb595a05b8b40ae7151ee6b68ea56813f3011924e2e21cfcb0",
-    "installation": "manual-platform-tarball",
-    "validation": "ARCHIVE_INSPECTION_ONLY"
+    "installation": "host-provision",
+    "validation": "NATIVE_TEST_PENDING"
   },
   {
     "platform": "linux-arm64",
     "javaMajor": 17,
-    "jdkVersion": "17.0.21.1.2",
-    "jdkArchiveSha256": "f58bea1d8fca5788081a438e46997af0fe62491ef29b6ba4d9258cbfe8eeb5bb",
-    "installation": "manual-platform-tarball",
-    "validation": "ARCHIVE_INSPECTION_ONLY"
+    "installation": "host-provision",
+    "validation": "NATIVE_TEST_PENDING"
   },
   {
     "platform": "linux-x64",
     "javaMajor": 17,
-    "jdkVersion": "17.0.21.1.2",
-    "jdkArchiveSha256": "d8a350b5988f58e6186ddc1db584af170e9d56862816d4a578e9570d85307e2c",
-    "installation": "manual-platform-tarball",
-    "validation": "ARCHIVE_INSPECTION_ONLY"
+    "installation": "host-provision",
+    "validation": "NATIVE_TEST_PENDING"
   },
   {
     "platform": "win32-x64",
     "javaMajor": 17,
-    "jdkVersion": "17.0.21.1.2",
-    "jdkArchiveSha256": "2c8f079d861a42574718085186dccd0a15376dd6922f6abd395b4be436d780c2",
-    "installation": "manual-platform-tarball",
-    "validation": "ARCHIVE_INSPECTION_ONLY"
+    "installation": "host-provision",
+    "validation": "NATIVE_TEST_PENDING"
   }
 ]

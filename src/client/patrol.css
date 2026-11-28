@@ -1,0 +1,550 @@
+/* Inspection report viewer — high-fidelity restore of patrol-report_*.html.
+   All selectors are prefixed with .pr and scoped under :scope (.hgdb). */
+
+:scope .pr {
+  --ink: #1c1917;
+  --muted: #6b6a67;
+  --faint: #a8a29e;
+  --line: #e8e7e3;
+  --soft: #faf9f7;
+  --head: #f5f4f0;
+  background: #fff;
+  color: var(--ink);
+  font: 13px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 20px 30px;
+  margin-top: 10px;
+}
+:scope .pr h1, :scope .pr h2, :scope .pr h3, :scope .pr h4 { margin: 0; font-weight: 600; }
+:scope .pr p { margin: 4px 0; }
+
+:scope .pr-hd { border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+:scope .pr-hd h1 { font-size: 21px; }
+/* Title row: report name on the left, the health-score chip pinned right. */
+:scope .pr-hd-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+:scope .pr-hd-score {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+  white-space: nowrap;
+}
+/* Quiet caption — the number carries the emphasis, not a coloured container. */
+:scope .pr-hd-score em {
+  font-style: normal;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  color: #867a6e;
+}
+:scope .pr-hd-score b {
+  font-size: 27px;
+  font-weight: 700;
+  letter-spacing: -1.2px;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+:scope .pr-hd-score i {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 500;
+  color: #b7b0a8;
+}
+:scope .pr-layout {
+  display: grid;
+  /* 12 字以内的章节目录不需要 210px：收窄目录把宽度让给正文表格与图表。 */
+  grid-template-columns: 156px minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 14px;
+}
+:scope .pr-toc {
+  position: sticky;
+  top: 16px;
+  align-self: start;
+  max-height: calc(100vh - 40px);
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px;
+}
+:scope .pr-toc h2 { font-size: 13px; border: 0; margin: 0 0 8px; padding: 0; }
+:scope .pr-toc a {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 12px;
+  white-space: nowrap;
+}
+:scope .pr-toc a:hover { background: var(--soft); color: var(--ink); }
+:scope .pr-toc a.active { background: var(--brand-soft); color: var(--brand-strong); font-weight: 600; }
+/* 窄屏（平板竖屏及以下）把目录折成横向条：纵向目录 + 正文在 1024px 下会把表格压到滚动。 */
+@media (max-width: 1024px) {
+  :scope .pr-layout { grid-template-columns: minmax(0, 1fr); }
+  :scope .pr-toc {
+    position: static;
+    max-height: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  :scope .pr-toc h2 { width: 100%; margin-bottom: 2px; }
+}
+:scope .pr-main { min-width: 0; }
+
+:scope .pr-chapter {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  scroll-margin-top: 20px;
+}
+:scope .pr-chapter > h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+  padding-bottom: 8px;
+  flex-wrap: wrap;
+}
+:scope .pr-chapter > h2 .pr-num { color: var(--faint); font-size: 12px; font-weight: 400; margin-right: auto; }
+:scope .pr-chapter h3 { font-size: 14px; margin: 14px 0 6px; }
+:scope .pr-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; flex: 0 0 9px; }
+
+/* Overview breadcrumb: one muted line above the cards, same shape as the reference report. */
+:scope .pr-summary {
+  margin: 8px 0 2px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+  word-break: break-word;
+}
+/* Secondary card group (服务器资源): title left, collection time right, hairline between. */
+:scope .pr-group { margin: 14px 0 4px; }
+:scope .pr-group > header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+:scope .pr-group h4 { margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+:scope .pr-group-caption { color: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
+:scope .pr-kv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; margin: 10px 0; }
+:scope .pr-kv { display: flex; flex-direction: column; gap: 2px; background: var(--soft); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+:scope .pr-kv-k { color: var(--faint); font-size: 11px; }
+:scope .pr-kv-v { word-break: break-word; font-size: 13px; font-weight: 600; }
+
+/* 总览图表固定两列：默认 4 张图正好两行两列；窄屏折成单列。高度由 EChart 按容器宽度自适应。 */
+:scope .pr-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) {
+  :scope .pr-charts { grid-template-columns: minmax(0, 1fr); }
+}
+/* The radar panel needs more height than its neighbours; keeping it in its own card
+   avoids the polygon being squeezed into a 260px track next to a legend. */
+/* 总览：图表工具条 + 可增删的图表网格。 */
+:scope .pr-overview { display: flex; flex-direction: column; gap: 10px; }
+:scope .pr-chart-bar { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--muted); }
+:scope .pr-chart-count b { color: #1c1917; }
+:scope .pr-chart-add { margin-left: auto; position: relative; }
+:scope .pr-chart-add > summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+  color: #185fa5;
+  font-size: 12px;
+}
+:scope .pr-chart-add > summary::-webkit-details-marker { display: none; }
+:scope .pr-chart-add[open] > summary { background: #f2f7fd; border-color: #b9d3ef; }
+:scope .pr-chart-add ul {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 20;
+  width: 268px;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  box-shadow: 0 10px 28px rgba(15, 23, 42, 0.12);
+}
+:scope .pr-chart-add li + li { border-top: 1px solid #f5f4f0; }
+:scope .pr-chart-add li button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 0;
+  border-radius: 6px;
+  background: none;
+  text-align: left;
+  font-size: 12px;
+  color: #1c1917;
+  cursor: pointer;
+}
+:scope .pr-chart-add li button:hover { background: var(--soft); }
+:scope .pr-chart-add li button span { font-size: 11px; color: var(--faint); }
+:scope .pr-chart-add-empty { padding: 7px 8px; font-size: 12px; color: var(--faint); }
+:scope .pr-chart-add-reset button { color: #185fa5; }
+:scope .pr-overview-empty { margin: 0; }
+:scope .pr-chart-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:scope .pr-chart-del {
+  flex: none;
+  margin-left: auto;
+  width: 22px;
+  height: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 50%;
+  background: none;
+  color: #aea69d;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+}
+:scope .pr-chart-del:hover { color: #b91c1c; border-color: #fecaca; background: #fef2f2; }
+/* 网格自己管间距，卡片不再叠加外边距。 */
+:scope .pr-overview .pr-chart { margin: 0; }
+:scope .pr-chart-radar { grid-row: span 1; }
+/* ECharts sizes its own <svg> from the host div; the old height:auto rule (written for the
+   hand-drawn charts) collapsed the plot to zero in some containers. */
+:scope .pr-chart-trend { grid-column: 1 / -1; }
+:scope .pr-chart {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px 14px 14px;
+  margin: 10px 0;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+:scope .pr-chart figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #3d3935;
+  margin-bottom: 10px;
+}
+:scope .pr-fig-cap { font-size: 11px; font-weight: 400; color: var(--faint); }
+:scope .pr-chart svg { display: block; }
+:scope .pr-radar { width: 100%; max-width: 300px; }
+/* Radar legend: name + own score, dot coloured by the score band (not by axis). */
+:scope .pr-radar-legend {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px dashed var(--line);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px 10px;
+}
+:scope .pr-radar-legend li { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); min-width: 0; }
+:scope .pr-radar-legend b { margin-left: auto; color: #1c1917; font-variant-numeric: tabular-nums; }
+:scope .pr-chart-legend { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 6px; font-size: 11px; color: var(--muted); }
+:scope .pr-chart-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 4px; }
+
+:scope .pr-lg-dot { width: 8px; height: 8px; border-radius: 2px; flex: 0 0 8px; }
+:scope .pr-lg-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Problem chapters: severity stripe + name + tag. */
+:scope .pr-issues { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+:scope .pr-issues li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: var(--soft);
+  font-size: 12px;
+  min-width: 0;
+}
+:scope .pr-issues li[data-severity="SEVERE"] { background: #fef2f2; }
+:scope .pr-issues li[data-severity="WARNING"] { background: #fffbeb; }
+:scope .pr-issue-bar { width: 3px; align-self: stretch; border-radius: 2px; background: #d97706; flex: 0 0 3px; }
+:scope .pr-issues li[data-severity="SEVERE"] .pr-issue-bar { background: #dc2626; }
+:scope .pr-issue-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: #3d3935; }
+:scope .pr-issue-tag { margin-left: auto; font-size: 10px; padding: 1px 6px; border-radius: 999px; color: #92400e; background: #fde68a; flex: none; }
+:scope .pr-issues li[data-severity="SEVERE"] .pr-issue-tag { color: #991b1b; background: #fecaca; }
+
+/* Coverage donut caption. */
+:scope .pr-coverage-note { margin: 6px 0 0; font-size: 11px; line-height: 1.6; color: var(--muted); text-align: center; }
+:scope .pr-coverage-note b { color: #1c1917; }
+
+/* Honest empty state: a chart with no evidence says so instead of drawing a
+   convincing-looking shape out of nothing. */
+:scope .pr-chart-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 96px;
+  padding: 16px 12px;
+  color: var(--faint);
+  font-size: 12px;
+  text-align: center;
+  background: var(--soft);
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+:scope .pr-chart-empty-note { font-size: 11px; line-height: 1.5; }
+:scope .pr-chart-note { margin: 8px 0 0; font-size: 11px; line-height: 1.6; color: var(--muted); }
+
+:scope .pr-table-block { margin: 12px 0; }
+:scope .pr-scroll { overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+/* 超过 12 行的表在容器内滚动，表头吸顶：报告仍是一屏读到底，但不会被一张表推得很长。 */
+:scope .pr-scroll-long { max-height: 420px; }
+:scope .pr-scroll-long thead th { position: sticky; top: 0; z-index: 1; }
+:scope .pr-scroll thead th:first-child { border-top-left-radius: 8px; }
+:scope .pr-scroll thead th:last-child { border-top-right-radius: 8px; }
+/* Fixed layout + nowrap: every row is exactly one line tall, so a 20-row table can be scanned
+   without the height jumping between records. Long text is ellipsised here and available in full
+   through the cell's title tooltip and the 详情 dialog — never by wrapping the row. */
+:scope .pr table { border-collapse: collapse; width: 100%; font-size: 12px; table-layout: fixed; }
+:scope .pr th, :scope .pr td {
+  border-bottom: 1px solid var(--line);
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: middle;
+  white-space: nowrap;
+  overflow: hidden;
+}
+:scope .pr th:first-child, :scope .pr td:first-child { width: 26%; }
+:scope .pr td .pr-cell { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:scope .pr th { background: var(--head); font-weight: 600; }
+:scope .pr tbody tr:last-child td { border-bottom: 0; }
+
+/* Row details open in a dialog: the table keeps one line per record and the button sits in its
+   own trailing column, matching how the reference report exposes row evidence. */
+:scope .pr-detail-col { width: 84px; text-align: center; }
+:scope .pr-detail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 26px;
+  padding: 0 10px;
+  white-space: nowrap;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: #185fa5;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+:scope .pr-detail-btn:hover { background: #f2f7fd; border-color: #b9d3ef; }
+:scope .pr-modal-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(17, 24, 39, 0.42);
+}
+:scope .pr-modal {
+  width: min(720px, 100%);
+  max-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 18px 48px rgba(15, 23, 42, 0.24);
+  overflow: hidden;
+}
+:scope .pr-modal > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--line);
+}
+:scope .pr-modal h3 { margin: 0; font-size: 14px; font-weight: 600; word-break: break-word; }
+:scope .pr-modal-close {
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+:scope .pr-modal-pairs { margin: 0; padding: 8px 16px 16px; overflow: auto; }
+:scope .pr-modal-pairs > div {
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  gap: 12px;
+  padding: 7px 0;
+  border-bottom: 1px dashed #f3f2f0;
+  font-size: 12px;
+}
+:scope .pr-modal-pairs dt { color: var(--faint); }
+:scope .pr-modal-pairs dd { margin: 0; word-break: break-word; }
+
+/* 「本次无数据」是空状态，不是告警：用和全站空状态一致的虚线框 + 灰字，
+   与目录里该章节的灰色圆点对应，不再用黄底左边框把它渲染成警告。 */
+:scope .pr-warning {
+  margin: 10px 0;
+  padding: 22px 16px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+  color: var(--faint);
+  font-size: 12px;
+  text-align: center;
+}
+:scope .pr-note { color: var(--muted); font-size: 12px; margin-top: 10px; }
+
+
+:scope .pr footer { margin-top: 32px; padding-top: 12px; border-top: 1px solid var(--line); color: var(--faint); font-size: 11px; }
+
+@container hgdb-wb (max-width: 880px) {
+  :scope .pr-layout { grid-template-columns: 1fr; }
+  :scope .pr-toc { position: static; max-height: none; }
+  :scope .pr { padding: 16px; }
+}
+
+@media print {
+  :scope .pr { border: 0; padding: 0; }
+  :scope .pr-layout { display: block; }
+  :scope .pr-toc { position: static; max-height: none; page-break-after: always; border: 0; padding: 0; }
+  :scope .pr-chapter { break-inside: auto; border: 1px solid #ddd; }
+  :scope .pr-chart, :scope .pr-table-block, :scope .pr-kv-grid, :scope .pr-group { break-inside: avoid; }
+  :scope .pr thead { display: table-header-group; }
+  :scope .pr-detail-col { display: none; }
+  :scope .pr-chart-bar, :scope .pr-chart-del { display: none; }
+
+}
+
+/* Inspection tab: one calm toolbar row — picker · divider · report · action. */
+:scope .ins-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: nowrap;
+  margin-bottom: 10px;
+  padding: 7px 12px;
+  background: #fff;
+  border: 1px solid #efece9;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+:scope .ins-toolbar .ins-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+/* Label text sits beside its select (not above it) so the row stays one line. */
+:scope .ins-toolbar .ins-cell label {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 12px;
+  color: #918578;
+  white-space: nowrap;
+}
+:scope .ins-toolbar .ins-cell select {
+  min-width: 190px;
+  max-width: 280px;
+  height: 30px;
+  padding: 0 9px;
+  border-radius: 8px;
+}
+:scope .ins-toolbar .ins-sep {
+  width: 1px;
+  height: 20px;
+  flex: none;
+  background: #efece9;
+}
+/* Schedule state + the page's single action share the right edge. */
+:scope .ins-toolbar .ins-tail {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex: none;
+}
+:scope .ins-toolbar .ins-schedule {
+  color: #918578;
+  font-size: 12px;
+  white-space: nowrap;
+}
+:scope .ins-toolbar .ins-export {
+  flex: none;
+  height: 30px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+/* Export is the page's primary action: filled blue once a real report is selected.
+   !important is required because the shared quiet-button rule uses seven :not()
+   class selectors and would otherwise win on specificity. */
+:scope .ins-toolbar .ins-export:not(:disabled) {
+  background: var(--brand, var(--brand)) !important;
+  border-color: var(--brand, var(--brand)) !important;
+  color: #fff !important;
+  font-weight: 600;
+}
+:scope .ins-toolbar .ins-export:not(:disabled):hover {
+  filter: brightness(0.96);
+}
+/* Why the primary action is unavailable. Sits right under the toolbar so the reason is
+   visible without hovering a tooltip. */
+:scope .ins-hint {
+  margin: 0 0 14px;
+  padding: 9px 14px;
+  border: 1px solid #f3e2b9;
+  border-left: 4px solid #d97706;
+  border-radius: 8px;
+  background: #fff8e9;
+  color: #8a6226;
+  font-size: 12px;
+  line-height: 1.6;
+}
+/* Empty report state. Deliberately not a chart-shaped skeleton: nothing here may look like a
+   measured figure, because the page is saying there is no measurement yet. */
+:scope .pr-empty-report {
+  margin: 18px 0;
+  padding: 28px 30px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+}
+:scope .pr-empty-report h2 { margin: 0 0 10px; font-size: 15px; font-weight: 600; color: #1c1917; }
+:scope .pr-empty-report p { margin: 0 0 8px; font-size: 13px; line-height: 1.75; color: var(--muted); }

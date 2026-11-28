@@ -1,0 +1,164 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HGDB Host runtime controls",
+    "version": "0.1.2",
+    "description": "Host-owned endpoints require the Harness owner session, same-origin credentials, and the X-HGDB-Request marker for writes. Cookie names are managed by Harness."
+  },
+  "servers": [
+    {
+      "url": "/hgdb/api/v1"
+    }
+  ],
+  "paths": {
+    "/runtime/service": {
+      "get": {
+        "summary": "Read local runtime state without requiring a running JVM",
+        "responses": {
+          "200": {
+            "description": "Current state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Host session required"
+          },
+          "403": {
+            "description": "Owner or same-origin check failed"
+          },
+          "503": {
+            "description": "Host identity service unavailable"
+          }
+        }
+      }
+    },
+    "/runtime/service/provision": {
+      "post": {
+        "summary": "Start a verified runtime installation after explicit user action",
+        "parameters": [
+          {
+            "name": "X-HGDB-Request",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "additionalProperties": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Accepted; poll GET /runtime/service until provisioning is false. Failures appear in lastError.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Envelope"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "PROVISIONING or UNSUPPORTED_PLATFORM"
+          },
+          "401": {
+            "description": "Host session required"
+          },
+          "403": {
+            "description": "Owner, request marker or same-origin check failed"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Envelope": {
+        "type": "object",
+        "required": [
+          "code",
+          "data"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "OK"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/RuntimeState"
+          }
+        }
+      },
+      "RuntimeState": {
+        "type": "object",
+        "required": [
+          "phase",
+          "available",
+          "provisionRequired",
+          "provisioning"
+        ],
+        "properties": {
+          "phase": {
+            "type": "string",
+            "enum": [
+              "STARTING",
+              "UP",
+              "RESTARTING",
+              "FAILED",
+              "STOPPED"
+            ]
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "provisionRequired": {
+            "type": "boolean"
+          },
+          "provisioning": {
+            "type": "boolean"
+          },
+          "progress": {
+            "type": "string"
+          },
+          "lastError": {
+            "type": "string"
+          },
+          "restarts": {
+            "type": "integer"
+          },
+          "contract": {
+            "type": "object",
+            "properties": {
+              "platform": {
+                "type": "string"
+              },
+              "supported": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "x-host-auth": "owner"
+}

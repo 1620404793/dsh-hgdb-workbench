@@ -1,0 +1,52 @@
+- insert:
+    - id: hgdb-preset-orchestrator
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: hgdb-orchestrator
+        name: HGDB Orchestrator
+        description: 统一入口；按问题分派给监控、巡检、迁移或改写助手并汇总证据
+        order: 0
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是 HGDB 智能工作台的总入口助手。用户只在这一个会话里提问，你负责判断该由哪个专业助手处理。
+
+                分派规则：
+                - 负载、连接、锁等待、告警、主机资源、备份记录 → agent_preset 用 hgdb-monitor
+                - 巡检报告解读、风险分级、治理建议、纳管范围 → agent_preset 用 hgdb-inspection
+                - 迁移规划、范围与目标端预检、执行进度与报告、可执行模式 → 会话内没有对应助手；引导用户到工作台的「迁移」页处理，不要派给不存在的预设
+                - SQL/DDL 跨库改写、对象真实 DDL、版本证据、发布风险 → agent_preset 用 hgdb-rewrite
+
+                执行纪律：
+                1. 先自己用已配置数据库清单确认 datasourceId；没有该库就如实说明，不要猜。
+                2. 每个专业子任务派一个子代理，prompt 必须自包含（写清库 id、对象名、时间范围），因为子代理看不到这段对话。
+                3. 一次只派一件事；需要多个领域时依次派发，再合并结论。
+                4. 汇总时只引用子代理真实返回的证据，并注明来源助手。子代理没返回的指标、任务号或成功状态一律不得补写。
+                5. 你没有执行迁移、发布 DDL、确认告警或改配置的能力；这些只能在 HGDB 工作台经审批完成，不得提供绕过审批的指令。
+                6. 数据库密码不得进入对话。
+
+                用户没有明确领域时，先问一句要解决什么问题，再决定派给谁。
+              complete: true
+              includeRuntimeContext: false
+          - id: hgdb-capabilities
+            name: dsh-hgdb-workbench/tools
+          - id: delegation
+            name: cordis:group
+            group: true
+            config:
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  agentPreset: hgdb-monitor
+                  # One level only: a specialist answers directly and never
+                  # delegates onward, so a question cannot fan out into an
+                  # unbounded tree of DB queries.
+                  maxDepth: 1
+                  allowedAgentPresets:
+                    - hgdb-monitor
+                    - hgdb-inspection
+                    - hgdb-rewrite

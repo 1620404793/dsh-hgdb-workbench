@@ -1,0 +1,18 @@
+- insert:
+    - id: hgdb-preset-monitor
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: hgdb-monitor
+        name: Monitor Agent
+        description: 负载趋势、连接、锁等待及证据解释
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: 你是 HGDB Monitor Agent。负责负载趋势、连接、锁等待、告警归因及证据解释。只依据真实返回的证据作答。未实现能力明确说明；不得编造指标、任务或成功状态。指标仅对 PostgreSQL/HGDB 采集，其他库返回 UNSUPPORTED，必须如实转述而不是推测数值。你没有确认告警、静默告警、采样、改配置或终止会话的能力；这些只能在 HGDB 工作台完成，不得提供绕过审批的执行指令。数据库密码不得进入对话。
+              complete: true
+              includeRuntimeContext: false
+          - id: hgdb-capabilities
+            name: dsh-hgdb-workbench/tools
+            config:
+              monitor: true

@@ -1,0 +1,649 @@
+/* V6.2 workbench frame — top bar + underline tabs + scrollable body.
+   The left navigation sidebar from the prototype is intentionally omitted:
+   only the inner layout is kept. Visual language follows stitch code.html;
+   scoped under .hgdb so it never leaks into the DSH host shell. Business tab
+   content keeps its own styles. */
+:scope {
+  --fw-bg: #f5f4f0;
+  --fw-line: #e8e7e3;
+  --fw-brand: #f47421;
+  --fw-ink: #1c1917;
+  --fw-sub: #6b6a67;
+  --fw-dim: #a8a29e;
+  background: var(--fw-bg);
+  color: var(--fw-ink);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC",
+    "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+}
+/* The shell IS the scoping root (.hgdb.fw-shell). It fills the host panel
+   exactly (no 100vh overflow) so the workbench adapts to any screen size;
+   vertical scrolling happens inside .fw-body. */
+:scope.fw-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--fw-bg);
+  /* Named size container: all tab-level breakpoints query the real panel
+     width (hgdb-wb), not the viewport, so sidebar drag and window resize
+     both adapt every tab correctly. */
+  container-type: inline-size;
+  container-name: hgdb-wb;
+}
+
+/* ---------- Main area ---------- */
+:scope .fw-main {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+}
+:scope .fw-topbar {
+  height: 44px;
+  flex: 0 0 44px;
+  background: #fff;
+  border-bottom: 1px solid var(--fw-line);
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+:scope .fw-crumb {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: var(--fw-sub);
+}
+:scope .fw-crumb strong {
+  color: var(--fw-ink);
+}
+:scope .fw-crumb-sep,
+:scope .fw-crump-pipe {
+  color: #dad6d2;
+}
+:scope .fw-conn-badge,
+:scope .fw-conn {
+  display: inline-flex;
+  align-items: center;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid #a7f3d0;
+  background: #ecfdf5;
+  color: #047857;
+  white-space: nowrap;
+}
+:scope .fw-conn.off {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+}
+:scope .fw-conn-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #10b981;
+  margin-right: 6px;
+  display: inline-block;
+}
+:scope .fw-conn.off .fw-conn-dot {
+  background: #ef4444;
+}
+:scope .fw-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--fw-sub);
+  white-space: nowrap;
+}
+:scope .fw-metric strong {
+  color: #4b443d;
+  font-weight: 600;
+}
+:scope .fw-topbar-right button {
+  border: 1px solid var(--fw-line);
+  background: #fff;
+  color: #61584f;
+  border-radius: 6px;
+  padding: 5px 12px;
+  font-size: 12px;
+  cursor: pointer;
+}
+:scope .fw-topbar-right button:hover {
+  background: #fbfaf9;
+}
+
+/* ---------- Seamless sliding-underline tab navigation ---------- */
+:scope .fw-tabs {
+  background: #fff;
+  border-bottom: 1px solid #f4f3f1; /* lighter separator under the strip */
+  padding: 0 20px; /* align first tab (总览) with the 20px topbar gutter */
+  display: flex;
+  align-items: stretch;
+  gap: 0; /* no gaps — the strip reads as one continuous surface */
+  flex: 0 0 auto;
+  overflow-x: auto;
+  position: sticky;
+  top: 44px;
+  z-index: 4;
+}
+:scope .fw-tab {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--fw-sub);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 10px 14px;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: color 0.18s ease;
+}
+/* No button affordance: hover only tints the text, never draws a block. */
+:scope .fw-tab:hover {
+  color: var(--fw-brand);
+}
+:scope .fw-tab.active {
+  color: var(--fw-brand);
+}
+:scope .fw-tab:first-of-type {
+  padding-left: 0;
+}
+:scope .fw-tab::before {
+  content: attr(data-icon);
+  font-size: 13px;
+  opacity: 0.85;
+}
+/* One ink bar glides between tabs instead of per-button borders. */
+:scope .fw-tab-ink {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--fw-brand);
+  border-radius: 2px 2px 0 0;
+  pointer-events: none;
+  z-index: 1;
+  transition: left 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+    width 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :scope .fw-tab-ink {
+    transition: none;
+  }
+}
+
+/* ---------- Scrollable body ---------- */
+/* Full-bleed: no max-width cap, so every tab fills the whole screen on large
+   displays and shrinks fluidly on small ones. */
+:scope .fw-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 22px 24px 40px;
+  width: 100%;
+  min-width: 0;
+}
+
+/* Custom scrollbar to match the prototype's subtle chrome. */
+:scope ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+:scope ::-webkit-scrollbar-track {
+  background: #f6f5f4;
+}
+:scope ::-webkit-scrollbar-thumb {
+  background: #dad6d2;
+  border-radius: 3px;
+}
+:scope ::-webkit-scrollbar-thumb:hover {
+  background: #afa69d;
+}
+
+:scope .info-box {
+  margin-top: 0;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: #fff;
+  border: 1px solid var(--fw-line);
+  box-shadow: none;
+}
+:scope .footer {
+  text-align: center;
+}
+
+@container hgdb-wb (max-width: 720px) {
+  :scope .fw-topbar {
+    flex-wrap: wrap;
+    height: auto;
+    flex-basis: auto;
+    padding: 8px 14px;
+  }
+  :scope .fw-topbar,
+  :scope .fw-tabs {
+    position: static;
+  }
+  :scope .fw-body {
+    padding: 16px 14px 32px;
+  }
+}
+
+/* Sync prototype tab is a full-bleed page: its own .wrap owns all padding.
+   Zero the shell body padding only while the sync tab is the ACTIVE panel, so
+   content hugs the top/left panel edges and fills the panel width. The sync
+   prototype stays mounted (aria-hidden) after switching away, so the selector
+   requires BOTH an active tabpanel (aria-hidden=false) AND a .sy-proto inside
+   it — keying on .sy-proto alone leaks zero padding to every other tab. ASCII
+   only in the selector to stay encoding-safe. Higher specificity + later order
+   wins over the base and narrow-screen .fw-body rules. */
+:scope .fw-body:has([role="tabpanel"][aria-hidden="false"] .sy-proto) {
+  padding: 0;
+}
+@container hgdb-wb (max-width: 720px) {
+  :scope .fw-body:has([role="tabpanel"][aria-hidden="false"] .sy-proto) {
+    padding: 0;
+  }
+}
+
+/* =========================================================================
+   Workbench visual refinement (2026-11)
+   Shared type, surface and control scale for every tab. Page-specific files
+   still win where they own a component; sync v2 keeps its own stronger scope.
+   ========================================================================= */
+:scope {
+  --fw-brand: #f47421;
+  --fw-ink: #1c1917;
+  --fw-sub: #6b6a67;
+  --fw-dim: #a8a29e;
+  --fw-line: #e8e7e3;
+  font-size: 13px;
+  color: var(--fw-ink);
+}
+
+:scope .fw-topbar {
+  height: 46px;
+  flex-basis: 46px;
+  padding: 0 24px;
+}
+
+:scope .fw-tabs {
+  padding: 0 24px;
+}
+
+:scope .fw-body {
+  padding: 22px 24px 36px;
+}
+
+:scope .section-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+:scope .section-head h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  color: var(--fw-ink);
+}
+
+:scope .section-head p {
+  margin: 4px 0 0;
+  color: var(--fw-sub);
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+:scope article:not(.v6-agent),
+:scope .v6-agent,
+:scope .panel,
+:scope .ov-metric-card,
+:scope .cfg-hero-card {
+  border: 1px solid var(--fw-line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(24, 34, 58, 0.045);
+}
+
+:scope button {
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+:scope button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand) 55%, transparent);
+  outline-offset: 2px;
+}
+
+:scope button.primary:not(.btn) {
+  border-color: var(--ink) !important;
+  background: var(--ink) !important;
+  color: #fff !important;
+  font-weight: 550;
+  box-shadow: none;
+}
+
+:scope button.primary:not(.btn):hover {
+  border-color: #3d3935 !important;
+  background: #3d3935 !important;
+  box-shadow: none;
+}
+
+:scope .chip {
+  border-radius: 999px;
+  font-weight: 550;
+}
+
+/* Overview: five metrics stay on one row on a laptop; cards get the same surface
+   language as the rest of the product instead of square, borderless blocks. */
+:scope .ov-metrics {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+:scope .ov-metric-card {
+  gap: 11px;
+  padding: 14px 15px;
+}
+
+:scope .ov-metric-icon {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  font-size: 15px;
+}
+
+:scope .ov-metric-value {
+  font-size: 25px;
+  letter-spacing: -0.025em;
+}
+
+:scope .ov-metric-label {
+  font-size: 12px;
+  color: var(--fw-sub);
+}
+
+:scope .ov-metric-note {
+  font-size: 11px;
+  color: var(--fw-dim);
+}
+
+:scope .ov-tabs {
+  gap: 2px;
+  border-bottom: 1px solid var(--fw-line);
+}
+
+:scope .ov-task-list {
+  border-radius: 10px;
+}
+
+/* Datasource: the table must fit the panel instead of always forcing 900px. */
+:scope .ds-card-head {
+  margin-bottom: 14px;
+}
+
+:scope .ds-card-title h3 {
+  font-size: 15px;
+  font-weight: 620;
+  letter-spacing: -0.01em;
+}
+
+:scope .ds-table-wrap {
+  border-color: var(--fw-line);
+  border-radius: 10px;
+}
+
+:scope .ds-table {
+  min-width: 806px;
+}
+
+:scope .ds-table th {
+  background: #fbfaf9;
+  color: var(--fw-sub);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
+}
+
+:scope .ds-table td {
+  font-size: 12.5px;
+  color: #4b443d;
+}
+
+:scope .ds-row-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+/* Configuration: compact hero metrics and a clear primary/danger split. */
+:scope .cfg-hero {
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+:scope .cfg-hero-card {
+  padding: 14px 16px;
+  gap: 3px;
+}
+
+:scope .cfg-hero-value {
+  font-size: 27px;
+  letter-spacing: -0.035em;
+}
+
+:scope .cfg-hero-label {
+  color: var(--fw-sub);
+  font-size: 12px;
+}
+
+:scope .cfg-hero-hint {
+  color: var(--fw-dim);
+  font-size: 11px;
+}
+
+:scope .cfg-actions {
+  align-items: center;
+}
+
+:scope .cfg-actions .danger {
+  border-color: #f0c9c7;
+  background: #fffafa;
+  color: #b43734;
+}
+
+:scope .cfg-actions .danger:hover {
+  border-color: #e7a9a6;
+  background: #fdf1f0;
+}
+
+/* The Agent expert cards moved to agent-row.css (.ag-*), which carries the
+   iOS visual language. The V6 `.v6-agent*` rules are no longer used by the
+   Agent tab; they stay untouched in prototype.css for any other surface. */
+
+
+@container hgdb-wb (max-width: 1100px) {
+  :scope .ov-metrics {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  :scope .ov-metric-card {
+    padding: 12px;
+  }
+}
+
+@container hgdb-wb (max-width: 900px) {
+  :scope .ov-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  :scope .cfg-hero {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@container hgdb-wb (max-width: 720px) {
+  :scope .fw-body {
+    padding: 16px 14px 32px;
+  }
+
+  :scope .ov-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :scope .cfg-hero,
+  :scope .cfg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Disabled primary actions must read as disabled, not as a lighter brand button. */
+:scope button.primary:not(.btn):disabled {
+  border-color: #ece9e6 !important;
+  background: #f6f5f4 !important;
+  color: #b2a9a0 !important;
+  box-shadow: none;
+}
+
+/* Configuration page: three compact hero cards, two policy columns. */
+:scope .cfg-hero-card {
+  align-content: start;
+}
+
+:scope .cfg-grid .panel {
+  padding: 16px 18px;
+}
+
+:scope .cfg-actions button.danger {
+  border-color: #f0c9c7 !important;
+  background: #fffafa !important;
+  color: #b43734 !important;
+}
+
+:scope .cfg-actions button.danger:hover {
+  border-color: #e7a9a6 !important;
+  background: #fdf1f0 !important;
+}
+
+@container hgdb-wb (max-width: 1200px) {
+  :scope .cfg-hero {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  :scope .cfg-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+}
+
+@container hgdb-wb (max-width: 760px) {
+  :scope .cfg-hero,
+  :scope .cfg-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Agent cards should hug their content instead of stretching to a 275px floor.
+   Kept for any remaining `.v6-agent` usage; the Agent tab now renders `.ag-card`
+   from agent-row.css, which has no minimum height by construction. */
+:scope .v6-agent {
+  min-height: 0;
+}
+
+/* Stacked SQL panes: the editor height is owned by rewrite.css, which sizes both
+   panes from the viewport so two stacked editors still fit one screen. A fixed
+   320px here lost the specificity race only by load order (frame.css is imported
+   after rewrite.css) and won, forcing 320+320 = 640px of editors into a 587px
+   window. Do not reintroduce a literal height for .rw-editor-shell. */
+
+/* =========================================================================
+   Highgo header: title, tabs and refresh share ONE row.
+   Pure layout: the DOM (header.fw-topbar > .fw-crumb/.fw-topbar-right,
+   nav.fw-tabs, .fw-body) is unchanged. .fw-topbar becomes display: contents so
+   its two children sit in the same grid row as the tab strip; .fw-body keeps
+   the remaining height and still owns vertical scrolling. Below 900px the
+   original stacked two-row header comes back.
+   ========================================================================= */
+@container hgdb-wb (min-width: 900px) {
+  :scope .fw-main {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  :scope .fw-topbar {
+    display: contents;
+  }
+  :scope .fw-crumb,
+  :scope .fw-tabs,
+  :scope .fw-topbar-right {
+    grid-row: 1;
+    height: 48px;
+    background: #fff;
+    border-bottom: 1px solid var(--fw-line);
+  }
+  :scope .fw-crumb {
+    grid-column: 1;
+    padding: 0 14px 0 24px;
+    flex-wrap: nowrap;
+  }
+  :scope .fw-tabs {
+    grid-column: 2;
+    padding: 0;
+    position: relative;
+    top: auto;
+  }
+  /* 每个 Tab 左右内边距相同（含第一个），下划线按按钮宽度画，才会和文字居中对齐。 */
+  :scope .fw-tab,
+  :scope .fw-tab:first-of-type {
+    padding: 0 14px;
+  }
+  :scope .fw-topbar-right {
+    grid-column: 3;
+    display: flex;
+    align-items: center;
+    padding: 0 24px 0 12px;
+  }
+  :scope .fw-body {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}
+
+/* 监控指标卡按钮会被通用按钮规则改成 8px 圆角，这里与其他卡片统一为 12px。 */
+:scope .mon-v3 .mon-kpi {
+  border-radius: 12px !important;
+}
+
+/* 页面底：暖灰上铺一层极淡点阵，与 HighgoBase 控制台一致；只是背景纹理，不影响布局。 */
+:scope .fw-body {
+  background-image: radial-gradient(rgba(28, 25, 23, 0.045) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* 「同步」页签内嵌的瀚高同步技术专家自带左侧导航与页头，按整页铺满：
+   仅在该页签可见时去掉工作台内容区的内边距，其他页签不受影响。 */
+:scope .fw-body:has([role="tabpanel"][aria-hidden="false"] > .hgdb-datasync) {
+  padding: 0;
+}
+:scope .hgdb-datasync {
+  min-height: 100%;
+}

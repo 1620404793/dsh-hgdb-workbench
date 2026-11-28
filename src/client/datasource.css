@@ -1,0 +1,811 @@
+/* ══════════════════════════════════════════════════════════════════════
+   数据源列表
+   列表页的动线只有一条：先找（检索在表格上方）→ 再看状态 → 再操作。
+   分页只承担"还有多少、怎么翻"，因此固定贴在表格底部，不与检索混排。
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* ---- 卡片头：左标题、右工具；窄屏自动折行 ---- */
+:scope .ds-card-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+:scope .ds-card-title {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+:scope .ds-card-title h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #464039;
+}
+
+:scope .ds-card-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+
+/* ---- 检索框：带前置图标与清空按钮 ---- */
+:scope .ds-search {
+  position: relative;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 0;
+  flex: 0 1 auto;
+}
+
+:scope .ds-search > svg {
+  position: absolute;
+  left: 10px;
+  color: #afa69d;
+  pointer-events: none;
+}
+
+:scope .ds-search input {
+  width: 256px;
+  height: 32px;
+  padding: 0 28px 0 30px;
+  border: 1px solid #ece9e6;
+  border-radius: 8px;
+  background: #fff;
+  color: #312d28;
+  font-size: 12px;
+}
+
+:scope .ds-search input::placeholder {
+  color: #b8b0a8;
+}
+
+:scope .ds-search input:focus {
+  outline: none;
+  border-color: var(--brand-line);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
+:scope .ds-search-clear {
+  position: absolute;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #f4f3f1;
+  color: #83786c;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+:scope .ds-search-clear:hover {
+  background: #ece9e6;
+  color: #4b443d;
+}
+
+/* ---- 刷新按钮：图标单独成键，不抢主操作 ---- */
+:scope .ds-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid #ece9e6;
+  border-radius: 8px;
+  background: #fff;
+  color: #83786c;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+}
+
+:scope .ds-icon-btn:hover:not(:disabled) {
+  color: var(--brand);
+  border-color: var(--brand-line);
+  background: var(--brand-tint);
+}
+
+:scope .ds-icon-btn:disabled {
+  color: #c8c2bb;
+  cursor: default;
+}
+
+:scope .ds-icon-btn .ds-spin {
+  animation: hgdb-ds-spin 0.9s linear infinite;
+}
+
+
+/* ---- 批量选择条：只在有勾选时出现，避免常驻工具条 ---- */
+:scope .ds-bulk {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--brand-soft);
+  border-radius: 8px;
+  background: var(--brand-tint);
+  font-size: 12px;
+  color: #5b534a;
+}
+
+:scope .ds-bulk strong {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- 表格：固定列宽、单行、行高一致（18 节） ---- */
+:scope .ds-table-wrap {
+  border: 1px solid #f4f2f0;
+  border-radius: 10px;
+}
+
+:scope .ds-table {
+  table-layout: fixed;
+  /* 列宽合计 900：1024 宽的面板内整行可见，更窄时才横向滚动 */
+  min-width: 900px;
+}
+
+:scope .ds-table th {
+  padding: 9px 11px;
+  background: #fafbfd;
+  border-bottom: 1px solid #f3f1ee;
+  color: #968a7e;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+:scope .ds-table td {
+  padding: 10px 11px;
+  border-bottom: 1px solid #f6f4f2;
+  vertical-align: middle;
+  white-space: nowrap;
+  font-size: 12px;
+  color: #514a43;
+}
+
+:scope .ds-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+:scope .ds-table tbody tr:hover {
+  background: var(--brand-tint);
+}
+
+:scope .ds-table tbody tr.sel {
+  background: var(--brand-tint);
+}
+
+:scope .ds-actions-col {
+  text-align: right;
+}
+
+:scope .ds-name {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #2f2b27;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+/* 类型：一个色点区分数据库家族，文字保持中性，不比徽标更抢眼 */
+:scope .ds-type {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #61584f;
+  font-size: 12px;
+}
+
+:scope .ds-type-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #afa69d;
+  flex: none;
+}
+
+:scope .ds-type.pg .ds-type-dot {
+  background: #8d8073;
+}
+
+:scope .ds-type.hgdb .ds-type-dot {
+  background: #0ea28a;
+}
+
+:scope .ds-type.mysql .ds-type-dot {
+  background: #e08700;
+}
+
+:scope .ds-type.oracle .ds-type-dot {
+  background: #c74634;
+}
+
+:scope .ds-type.mssql .ds-type-dot {
+  background: var(--brand-strong);
+}
+
+:scope .ds-table .chip {
+  padding: 2px 7px;
+  font-size: 11px;
+}
+
+:scope .ds-endpoint {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+:scope .ds-host {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: #4b443d;
+}
+
+:scope .ds-db {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #aea69d;
+  font-size: 11px;
+}
+
+/* 状态：色点 + 文字；未验证使用中性灰，不制造告警感 */
+:scope .ds-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: #83786c;
+  font-size: 12px;
+}
+
+:scope .ds-status i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #dad6d2;
+  flex: none;
+}
+
+:scope .ds-status.ok {
+  color: #15803d;
+}
+
+:scope .ds-status.ok i {
+  background: #22c55e;
+  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.12);
+}
+
+:scope .ds-status.fail {
+  color: #b42318;
+}
+
+:scope .ds-status.fail i {
+  background: #ef4444;
+  box-shadow: 0 0 0 3px rgba(239, 68, 68, 0.12);
+}
+
+/* 治理开关独立成列：与删除等破坏性操作分开，避免误触 */
+:scope .ds-switches {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+
+:scope .ds-table .ds-toggle {
+  margin-left: 0;
+  gap: 4px;
+  font-size: 11px;
+}
+/* 表格内的开关比设置页更小：治理列要在 1024 宽的面板里和操作列同排 */
+:scope .ds-table .ds-toggle .toggle {
+  width: 32px;
+  height: 18px;
+  border: 2px solid #d6d3ce;
+  border-radius: 10px;
+  background: #d6d3ce;
+  box-shadow: none;
+}
+:scope .ds-table .ds-toggle .toggle::after {
+  width: 12px;
+  height: 12px;
+  top: 1px;
+  left: 1px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.28);
+}
+:scope .ds-table .ds-toggle .toggle.on {
+  border-color: var(--brand);
+  background: var(--brand);
+}
+:scope .ds-table .ds-toggle .toggle.on::after {
+  transform: translateX(14px);
+}
+
+:scope .ds-na {
+  color: #d4cfca;
+}
+
+/* 行内操作：短词 + 细分隔线，删除保持红色且留在最右 */
+:scope .ds-actions {
+  text-align: right;
+}
+
+:scope .ds-row-actions {
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0;
+}
+
+:scope .ds-row-actions .mini-link {
+  padding: 3px 4px;
+  font-size: 12px;
+}
+
+:scope .ds-row-actions .mini-link:hover {
+  text-decoration: none;
+  background: var(--brand-tint);
+  border-radius: 6px;
+}
+
+:scope .ds-sep {
+  width: 1px;
+  height: 10px;
+  background: #efece9;
+  flex: none;
+}
+
+/* ---- 分页：只放总数、每页条数与翻页 ---- */
+:scope .ds-pager {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 2px 14px;
+  border-top: 1px solid #f6f4f2;
+  font-size: 11.5px;
+  color: #968a7e;
+}
+
+:scope .ds-pager .ds-total {
+  color: #61584f;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+:scope .ds-pager .ds-page-meta {
+  font-variant-numeric: tabular-nums;
+}
+
+:scope .ds-pager .ds-total,
+:scope .ds-pager .ds-page-meta,
+:scope .ds-pager .ds-size,
+:scope .ds-pager .ds-nav {
+  flex: none;
+  white-space: nowrap;
+}
+
+:scope .ds-size {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  color: #968a7e;
+}
+
+:scope .ds-size select {
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+:scope .ds-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+:scope .ds-page-btn {
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid #ece9e6;
+  border-radius: 7px;
+  background: #fff;
+  color: #61584f;
+  font-size: 12px;
+  cursor: pointer;
+  transition:
+    color 0.15s,
+    border-color 0.15s,
+    background 0.15s;
+}
+
+:scope .ds-page-btn:hover:not(:disabled) {
+  color: var(--brand);
+  border-color: var(--brand-line);
+  background: var(--brand-tint);
+}
+
+:scope .ds-page-btn:disabled {
+  color: #c8c2bb;
+  background: #fafbfd;
+  cursor: default;
+}
+
+/* ---- 空态与错误态 ---- */
+:scope .ds-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 44px 16px;
+  border: 1px dashed #edebe8;
+  border-radius: 10px;
+  color: #aea69d;
+  text-align: center;
+  font-size: 12px;
+}
+
+:scope .ds-empty strong {
+  color: #61584f;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:scope .ds-empty-icon {
+  color: #d4cfca;
+  margin-bottom: 2px;
+}
+
+:scope .ds-empty button {
+  margin-top: 8px;
+}
+
+:scope .ds-alert {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid #f7dcdf;
+  border-radius: 8px;
+  background: #fff5f5;
+  color: #b42318;
+  font-size: 12px;
+}
+
+:scope .ds-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  color: #61584f;
+}
+
+/* 窄屏：表格横向滚动，检索框收窄，工具与分页折行而不是挤压列宽 */
+@container hgdb-wb (max-width: 1120px) {
+  :scope .ds-search input {
+    width: 190px;
+  }
+}
+
+@container hgdb-wb (max-width: 760px) {
+  :scope .ds-card-head,
+  :scope .ds-card-tools {
+    width: 100%;
+  }
+
+  :scope .ds-card-tools {
+    margin-left: 0;
+  }
+
+  :scope .ds-search {
+    flex: 1 1 auto;
+  }
+
+  :scope .ds-search input {
+    width: 100%;
+  }
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   列表自适应面板高度：卡片吃掉剩余高度，分页器落在面板底部
+   原先卡片按内容撑开：矮屏下表格尾部与分页器被推到面板外，要整页滚动
+   才能翻页；大屏下卡片又只占半屏，下方留一大片空白。
+   这里把 fw-body -> main -> tabpanel -> .ds-page -> 卡片这条链改成纵向
+   flex，表格区独占可伸缩空间并在内部滚动，页头与分页器保持自然高度。
+   所有规则都用 aria-hidden="false" 限定在本 Tab 激活时生效：切到别的 Tab
+   时选中器不匹配，其余页面仍是原来的块级流，布局零影响。
+   ASCII-only selectors stay outside the CJK comment for encoding safety.
+   ══════════════════════════════════════════════════════════════════════ */
+:scope .fw-body:has([role="tabpanel"][aria-hidden="false"] .ds-page) {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 16px;
+}
+
+:scope
+  .fw-body:has([role="tabpanel"][aria-hidden="false"] .ds-page)
+  > main[aria-label] {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* 页脚固定自然高度：它是 flex 列的最后一项，不能被列表挤压 */
+:scope
+  .fw-body:has([role="tabpanel"][aria-hidden="false"] .ds-page)
+  > .footer {
+  flex: 0 0 auto;
+}
+
+/* 操作反馈条同理：只在有结果时出现，保持文字单行不被压缩 */
+:scope
+  .fw-body:has([role="tabpanel"][aria-hidden="false"] .ds-page)
+  > .hgdb-banner {
+  flex: 0 0 auto;
+}
+
+:scope
+  .fw-body
+  > main[aria-label]
+  > div[role="tabpanel"][aria-hidden="false"]:has(.ds-page) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+:scope .ds-page {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+/* 页头（标题 + 主操作）与卡片头都是固定区，不参与伸缩 */
+:scope .ds-page > .section-head {
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+/* 只有连接列表卡片撑满剩余高度；驱动列表仍按内容高度显示（不参与伸缩，
+   放不下时由 .fw-body 整页滚动） */
+:scope .ds-page > .ds-card:not(.fill) {
+  flex: 0 0 auto;
+}
+
+:scope .ds-page > .ds-card.fill {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  /* 矮屏兜底：面板高度不足以放下表格头与数行数据时，卡片不再压缩表格，
+     改为让 .fw-body 整页滚动，宁可整页滚也不把行裁掉。 */
+  min-height: 320px;
+  /* 卡片自己撑满到面板底部，不再靠下方外边距留白 */
+  margin-bottom: 0;
+  /* 分页器是卡片内视觉终点，卡片底部不再额外垫白 */
+  padding-bottom: 12px;
+}
+
+:scope .ds-card.fill > .ds-card-head,
+:scope .ds-card.fill > .ds-bulk,
+:scope .ds-card.fill > .ds-alert,
+:scope .ds-card.fill > .ds-pager {
+  flex: 0 0 auto;
+}
+
+/* 表格是唯一可伸缩区，行数超出时在表格内部滚动 */
+:scope .ds-card.fill > .hgdb-scroll,
+:scope .ds-card.fill > .ds-empty {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+:scope .ds-card.fill > .ds-pager {
+  padding-bottom: 0;
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   新增 / 编辑数据源弹窗
+   头尾固定、表单主体独立滚动；字段两列排布，标签在上方，
+   避免原先"一行一个字段 + 150px 标签列"造成的过长弹窗。
+   ══════════════════════════════════════════════════════════════════════ */
+:scope .modal.ds-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 100%);
+  overflow: hidden;
+}
+
+:scope .ds-modal form {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-height: 0;
+}
+
+:scope .ds-modal form > .ds-form-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  /* 强制常驻经典滚动条：macOS 叠加式滚动条平时不可见，
+     且 scrollbar-width/color 会让 ::-webkit-scrollbar 自定义失效。 */
+  overflow-y: scroll;
+  padding: 0 10px 12px 0;
+}
+:scope .ds-modal form > .ds-form-scroll::-webkit-scrollbar {
+  width: 10px;
+}
+:scope .ds-modal form > .ds-form-scroll::-webkit-scrollbar-track {
+  background: #f7f5f2;
+  border-radius: 6px;
+}
+:scope .ds-modal form > .ds-form-scroll::-webkit-scrollbar-thumb {
+  background: #cfc7bd;
+  border: 2px solid #f7f5f2;
+  border-radius: 6px;
+}
+:scope .ds-modal form > .ds-form-scroll::-webkit-scrollbar-thumb:hover {
+  background: #b9afa3;
+}
+
+/* 页脚是 form 的最后一个 flex 项，放在滚动的 fieldset 之外；
+   SSH 配置展开时只有字段区滚动，按钮始终可见。 */
+:scope .ds-modal .hgdb-form-foot {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding: 14px 0 2px;
+  border-top: 1px solid #f4f3f1;
+  background: #fff;
+}
+
+/* 数据库测试连接与保存按钮同处底部操作区：结果标签、测试、保存自左向右排列。 */
+:scope .ds-modal .ds-foot-tests {
+  justify-content: flex-end;
+  margin-left: auto;
+}
+
+:scope .ds-modal .ds-foot-tests .chip {
+  max-width: 360px;
+}
+
+:scope .hgdb-form.ds-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  align-items: start;
+  margin-bottom: 0;
+}
+
+:scope .hgdb-form.ds-form > label:not(.hgdb-check) {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  font-size: 12px;
+  color: #72685d;
+}
+
+:scope .ds-form input:not([type="checkbox"]),
+:scope .ds-form select {
+  width: 100%;
+  padding: 8px 11px;
+  font-size: 13px;
+  border-radius: 8px;
+}
+
+/* 连接测试区块标题：与 SSH 卡片标题保持一致的分区样式。 */
+:scope .ds-form > .ds-form-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+:scope .ds-form-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #625950;
+}
+
+:scope .ds-form-title::before {
+  content: "";
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  background: var(--brand);
+}
+
+/* 连接测试、服务器指标开关与 SSH 卡片占满整行。 */
+:scope .ds-form > .hgdb-check,
+:scope .ds-form > .ssh-box {
+  grid-column: 1 / -1;
+}
+
+:scope .ds-form > .hgdb-check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  justify-content: start;
+  justify-items: start;
+  column-gap: 8px;
+  width: 100%;
+  margin-top: 2px;
+  padding-top: 14px;
+  border-top: 1px dashed #edebe8;
+  font-size: 13px;
+  color: #625950;
+}
+
+:scope .ds-form > .hgdb-check input[type="checkbox"] {
+  margin: 0;
+  justify-self: start;
+}
+
+:scope .ds-form > .hgdb-check span {
+  justify-self: start;
+  text-align: left;
+  white-space: nowrap;
+}
+
+:scope .ds-form .ssh-box {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px 16px;
+  padding: 16px;
+}
+
+:scope .ds-form .ssh-box > label {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  font-size: 12px;
+  color: #72685d;
+}
+
+:scope .ds-form .ssh-box .ssh-box-head {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+:scope .ds-form .ssh-box .ssh-box-head .test-row {
+  margin-left: auto;
+}
+
+/* 窄屏：表单退化为单列，弹窗本身不横向滚动。 */
+@container hgdb-wb (max-width: 620px) {
+  :scope .hgdb-form.ds-form,
+  :scope .ds-form .ssh-box {
+    grid-template-columns: 1fr;
+  }
+}

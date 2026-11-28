@@ -1,0 +1,111 @@
+{
+  "name": "dsh-hgdb-workbench",
+  "version": "0.1.2",
+  "type": "module",
+  "license": "UNLICENSED",
+  "main": "./dist/host.js",
+  "exports": {
+    ".": "./dist/host.js",
+    "./client": "./dist/client.js",
+    "./tools": "./dist/tools.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json"
+  },
+  "engines": {
+    "node": ">=24.9.0",
+    "dsh": "0.2.2-rc.3 || 0.2.2-rc.5"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": [
+        "./cordis.patch.yml",
+        "./presets/orchestrator.patch.yml",
+        "./presets/monitor.patch.yml",
+        "./presets/inspection.patch.yml",
+        "./presets/rewrite.patch.yml"
+      ],
+      "platforms": [
+        "darwin",
+        "linux",
+        "win32"
+      ]
+    },
+    "client": {
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-layout",
+        "@deepseek-ai/dsh-client-ui-sidebar"
+      ],
+      "platform": "web"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/dsh-client-ui-layout": "0.2.2-rc.3 || 0.2.2-rc.5",
+    "@deepseek-ai/dsh-client-ui-sidebar": "0.2.2-rc.3 || 0.2.2-rc.5",
+    "@deepseek-ai/dsh-client-ui-slots": "0.2.2-rc.3 || 0.2.2-rc.5",
+    "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.3 || 0.2.2-rc.5",
+    "@deepseek-ai/dsh-tools": "0.2.2-rc.3 || 0.2.2-rc.5",
+    "@deepseek-ai/schemastery": "3.19.0",
+    "react": "18.3.1"
+  },
+  "description": "HGDB database workbench for DeepSeek Harness.",
+  "private": false,
+  "files": [
+    "dist/host.js",
+    "dist/tools.js",
+    "dist/client.js",
+    "dist/jdk.lock.json",
+    "cordis.patch.yml",
+    "presets/orchestrator.patch.yml",
+    "presets/monitor.patch.yml",
+    "presets/inspection.patch.yml",
+    "presets/rewrite.patch.yml",
+    "locale/en.json",
+    "locale/zh.json",
+    "dist/host.js.LEGAL.txt",
+    "dist/tools.js.LEGAL.txt",
+    "dist/client.js.LEGAL.txt",
+    "dist/runtime.lock.json",
+    "THIRD_PARTY_NOTICES.txt",
+    "README.md",
+    "screenshots"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/1620404793/dsh-hgdb-workbench.git"
+  },
+  "homepage": "https://github.com/1620404793/dsh-hgdb-workbench#readme",
+  "keywords": [
+    "deepseek-harness",
+    "dsh-plugin",
+    "hgdb",
+    "database"
+  ],
+  "devDependencies": {
+    "@deepseek-ai/cordis": "4.1.0",
+    "@deepseek-ai/dsh-client-ui-layout": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-client-ui-sidebar": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-client-ui-slots": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-host-webserver": "0.2.2-rc.3",
+    "@deepseek-ai/dsh-tools": "0.2.2-rc.3",
+    "@deepseek-ai/schemastery": "3.19.0",
+    "@testing-library/react": "16.3.3",
+    "@types/node": "26.0.0",
+    "@types/react": "18.3.28",
+    "esbuild": "0.28.2",
+    "jsdom": "29.1.1",
+    "prettier": "3.6.2",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "typescript": "6.0.3",
+    "vitest": "4.1.11",
+    "echarts": "^6.1.0"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc --noEmit",
+    "market:index": "node scripts/create-market-index.mjs"
+  },
+  "packageManager": "pnpm@11.25.0"
+}

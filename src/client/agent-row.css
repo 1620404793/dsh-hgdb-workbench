@@ -1,0 +1,291 @@
+/* ── Agent expert cards (iOS visual language) ────────────────────────────────
+   The five presets form the workspace's entry point and render as a 3 + 2
+   arrangement: three cards on the first row, two on the second, both rows using
+   the same column width so the second row reads as a continuation rather than a
+   different grid. A 3-across row is deliberate — five across would make each
+   card too narrow for its capability lines, and an even 2+2+1 leaves an orphan.
+
+   Each card owns one iOS system colour: the accent drives the icon gradient and
+   the toggle, while `--ag-tint` washes the whole surface at very low alpha.
+   Tinting the surface (instead of drawing a coloured border) is what makes a
+   card read as belonging to its agent without adding edges; the palette
+   therefore carries identity only, never state — availability stays in text. */
+:scope .ag-row {
+  display: grid;
+  /* Exactly three columns; the last two cards occupy columns 1-2 of row two. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 4px;
+  align-items: start;
+}
+
+:scope .ag-card {
+  /* Local theme variables so every rule below reads one source. */
+  --ag-accent: var(--brand);
+  --ag-tint: color-mix(in srgb, var(--brand) 7%, transparent);
+  --ag-glow: color-mix(in srgb, var(--brand) 16%, transparent);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 18px 18px 14px;
+  border-radius: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  background:
+    linear-gradient(180deg, var(--ag-tint) 0%, rgba(255, 255, 255, 0) 58%),
+    #fff;
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.04),
+    0 10px 26px -14px var(--ag-glow);
+  transition:
+    box-shadow 220ms ease,
+    transform 220ms ease;
+}
+
+:scope .ag-card:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 1px 2px rgba(16, 24, 40, 0.05),
+    0 16px 34px -16px var(--ag-glow);
+}
+
+/* An expanded card is allowed to outgrow its siblings instead of squeezing the
+   full list into a scroll area. */
+:scope .ag-card.is-open {
+  transform: none;
+}
+
+:scope .ag-head {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+}
+
+:scope .ag-icon {
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+}
+
+:scope .ag-icon svg {
+  width: 19px;
+  height: 19px;
+}
+
+:scope .ag-title {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+:scope .ag-title strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: #1c1c1e;
+  line-height: 1.3;
+}
+
+/* Availability is a pill, not a coloured dot: the accent is already spoken for
+   by identity, so state needs its own neutral treatment. */
+:scope .ag-badge {
+  align-self: flex-start;
+  font-size: 10px;
+  font-weight: 500;
+  line-height: 1;
+  padding: 4px 7px;
+  border-radius: 100px;
+  color: #80766b;
+  background: rgba(120, 120, 128, 0.11);
+  white-space: nowrap;
+}
+
+:scope .ag-desc {
+  margin: 11px 0 0;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: #8a8a8e;
+}
+
+:scope .ag-list {
+  margin: 11px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+:scope .ag-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: #3a3a3c;
+}
+
+/* A tinted dot replaces the old green check: it inherits the card's accent, so
+   a capability reads as belonging to this agent rather than as a generic
+   "passed" mark. */
+:scope .ag-dot {
+  flex: 0 0 5px;
+  width: 5px;
+  height: 5px;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: var(--ag-accent);
+  opacity: 0.75;
+}
+
+:scope .ag-full {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(120, 120, 128, 0.14);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+:scope .ag-full h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0;
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #8a8a8e;
+}
+
+:scope .ag-full h4 + .ag-list {
+  margin-top: 7px;
+}
+
+/* A short accent bar in front of every group title. */
+:scope .ag-bar {
+  width: 3px;
+  height: 11px;
+  border-radius: 2px;
+  background: var(--ag-accent);
+}
+
+:scope .ag-bar.warn {
+  background: #ff9f0a;
+}
+
+/* Boundaries are caveats, not capabilities: no dot, muted wording, and a
+   tinted panel so they never read as one more feature bullet. */
+:scope .ag-limits ul {
+  margin: 8px 0 0;
+  padding: 10px 12px 10px 22px;
+  list-style: disc;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  border-radius: 11px;
+  background: #f9f8f7;
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: #80766b;
+}
+
+:scope .ag-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 13px;
+}
+
+:scope .ag-count {
+  font-size: 10.5px;
+  color: #a1a1a6;
+  font-variant-numeric: tabular-nums;
+}
+
+/* The toggle reads as an iOS inline action: a pill that keeps the accent, with
+   the chevron rotating instead of swapping text glyphs. */
+:scope .ag-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 100px;
+  background: rgba(120, 120, 128, 0.1);
+  color: var(--ag-accent);
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 180ms ease;
+}
+
+:scope .ag-toggle:hover {
+  background: rgba(120, 120, 128, 0.17);
+}
+
+:scope .ag-toggle:active {
+  transform: scale(0.97);
+}
+
+:scope .ag-chevron {
+  width: 12px;
+  height: 12px;
+  transition: transform 220ms ease;
+}
+
+:scope .ag-chevron.is-open {
+  transform: rotate(180deg);
+}
+
+/* Narrow viewports step down 3 → 2 → 1. The 2-column step keeps the 3+2
+   rhythm readable (3 cards become 2+1, then all five stack), and each card
+   keeps a usable line length instead of being squeezed to one word per line. */
+@container hgdb-wb (max-width: 1180px) {
+  :scope .ag-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container hgdb-wb (max-width: 720px) {
+  :scope .ag-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  /* On a phone-sized pane the card loses its wash and shadow so a long stack
+     does not turn into a ladder of tinted rectangles. */
+  :scope .ag-card {
+    border-radius: 16px;
+    padding: 15px 15px 12px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.05);
+  }
+
+  :scope .ag-card:hover {
+    transform: none;
+  }
+}
+/* Highgo 统一配色：五张卡不再各用一种 iOS 系统色。
+   组件仍按 agent 写入各自的 --ag-* 与图标渐变（行内样式），这里用 !important 统一成品牌橙，
+   图标保留各自的线性图形，放在浅橙底块里，与总览指标卡的图标底块一致。 */
+:scope .ag-card {
+  --ag-accent: var(--brand) !important;
+  --ag-tint: color-mix(in srgb, var(--brand) 5%, transparent) !important;
+  --ag-glow: color-mix(in srgb, var(--brand) 12%, transparent) !important;
+}
+:scope .ag-icon {
+  background: var(--brand-soft) !important;
+  border: 1px solid #fbe3d2;
+  border-radius: 10px;
+  box-shadow: none !important;
+}
+:scope .ag-icon svg {
+  stroke: var(--brand);
+}

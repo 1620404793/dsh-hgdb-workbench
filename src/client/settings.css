@@ -1,0 +1,236 @@
+/* Configuration centre: hero metrics, two-column policy cards, scope table.
+   Colours follow the existing light shell (#fff cards, #efece9 borders) so the
+   page does not read as a different product. */
+.cfg-hero {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.cfg-hero-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.cfg-hero-label {
+  font-size: 12px;
+  color: #94897d;
+}
+.cfg-hero-value {
+  font-size: 34px;
+  font-weight: 700;
+  letter-spacing: -1px;
+  line-height: 1.1;
+  color: var(--brand-strong);
+}
+.cfg-hero-value em {
+  font-size: 13px;
+  font-weight: 500;
+  font-style: normal;
+  color: #8c7f72;
+  margin-left: 4px;
+}
+.cfg-hero-hint {
+  font-size: 11px;
+  color: #aea59b;
+}
+.cfg-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+.cfg-panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+}
+.cfg-panel-head h3 {
+  margin: 0;
+  font-size: 14px;
+}
+.cfg-panel-head p {
+  margin: 6px 0 0;
+  font-size: 11px;
+  color: #988f85;
+  line-height: 1.6;
+}
+.cfg-actions {
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+/* The shell's generic `label` rule (workspace.css:51) is a vertical form label.
+   The policy rows are labels too, so it must be reset to a horizontal row here
+   or every caption stacks above its input and centres. */
+.cfg label.v6-setting {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: inherit;
+}
+.cfg label.v6-setting > div:first-child {
+  min-width: 0;
+  flex: 1 1 auto;
+  text-align: left;
+}
+.cfg label.v6-switch-label {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  color: #73695e;
+}
+/* Cadence selects carry their unit in the option label, so they need room for
+   "3 分钟" without clipping. */
+.cfg select {
+  min-width: 96px;
+}
+/* Number inputs inherit the tabular alignment of the surrounding rows. */
+.cfg .v6-day-input,
+.cfg select,
+.cfg input[type="time"] {
+  height: 30px;
+  padding: 4px 8px;
+}
+.cfg input[type="time"] {
+  min-width: 100px;
+}
+.cfg-v6-settings {
+  display: block;
+}
+.cfg-foot-note {
+  margin-top: 16px;
+  border: 1px solid #f4e5c9;
+  background: #fffaf0;
+  color: #8a6a2f;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 11px;
+  line-height: 1.65;
+}
+/* Alert threshold block. Visually separated because these values change behaviour immediately on
+   the next sample, unlike the retention numbers which only affect a nightly job. */
+.cfg-thresholds {
+  margin: 16px 0 0;
+  padding: 14px 16px 4px;
+  border: 1px solid #eeebe8;
+  border-radius: 10px;
+  background: var(--brand-tint);
+}
+.cfg-thresholds-head {
+  margin-bottom: 10px;
+}
+.cfg-thresholds-head strong {
+  display: block;
+  font-size: 12px;
+  color: #443e38;
+  font-weight: 500;
+}
+.cfg-thresholds-head small {
+  display: block;
+  margin-top: 3px;
+  font-size: 11px;
+  color: #a3998e;
+  line-height: 1.6;
+}
+.cfg-number {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.cfg-number input {
+  width: 92px;
+}
+.cfg-number span {
+  font-size: 11px;
+  color: #a3998e;
+}
+.cfg-foot-note.warn {
+  border-color: #f0c6c6;
+  background: #fff5f5;
+  color: #a13b3b;
+}
+.cfg-foot-note.info {
+  border-color: var(--brand-soft);
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+/* Result banner for save/purge actions. Sits above the hero cards so a destructive
+   outcome is the first thing read after the click, not a detail further down. */
+.cfg-notice {
+  margin: 14px 0 0;
+  padding: 10px 14px;
+  border: 1px solid #cfe8d8;
+  border-left: 4px solid #26834c;
+  border-radius: 8px;
+  background: #f2fbf5;
+  color: #1f6b40;
+  font-size: 12px;
+  line-height: 1.6;
+}
+/* Inspection plan: full-width under the two-column grid, because its values are few and the
+   schedule decision deserves its own row rather than a third grid cell of empty space. */
+.cfg-inspection {
+  margin-top: 16px;
+}
+.cfg-preview {
+  margin-top: 16px;
+}
+.cfg-preview-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 14px 0;
+}
+.cfg-preview-cell {
+  border: 1px solid #f3f2f0;
+  border-radius: 9px;
+  padding: 12px 14px;
+  background: var(--brand-tint);
+}
+.cfg-preview-cell span {
+  display: block;
+  font-size: 11px;
+  color: #94897d;
+}
+.cfg-preview-cell strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 20px;
+  font-weight: 700;
+}
+.cfg-preview-meta {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 20px;
+  margin: 0;
+}
+.cfg-preview-meta div {
+  display: flex;
+  gap: 8px;
+  font-size: 11px;
+  border-top: 1px solid #f6f5f3;
+  padding-top: 8px;
+}
+.cfg-preview-meta dt {
+  color: #a0968c;
+  min-width: 74px;
+}
+.cfg-preview-meta dd {
+  margin: 0;
+  color: #635a51;
+  word-break: break-all;
+}
+@media (max-width: 1080px) {
+  .cfg-hero,
+  .cfg-grid,
+  .cfg-preview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .cfg-preview-meta {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

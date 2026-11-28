@@ -1,0 +1,5009 @@
+/* Sync center styles, scoped to .hgdb.
+   Visual system ported from docs/prototype/sync-redesign.html: the plugin and the
+   prototype must be the same product, not two interpretations of it.
+   Every value rendered comes from real /api/v1/sync endpoints. */
+
+:scope {
+  --sy-brand:var(--brand); --sy-brand-dark:var(--brand-strong); --sy-brand-bg:var(--brand-soft); --sy-brand-line:var(--brand-line);
+  --sy-ink:#2e2a25; --sy-ink-2:#625950; --sy-ink-3:#95897d; --sy-ink-4:#b2a9a0;
+  --sy-line:#ece9e6; --sy-line-2:#f5f4f2; --sy-bg:#f9f9f8; --sy-bg-2:#f4f3f1;
+  --sy-ok:#0b8457; --sy-ok-bg:#e7f5ef;
+  --sy-warn:#a9680b; --sy-warn-bg:#fdf4e5;
+  --sy-danger:#c0342f; --sy-danger-bg:#fceceb;
+  --sy-mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  --sy-r:7px; --sy-r-lg:10px;
+  --sy-sh-1:0 1px 2px rgba(24,34,58,.05);
+  --sy-sh-2:0 2px 8px rgba(24,34,58,.07),0 1px 2px rgba(24,34,58,.04);
+  --sy-sh-3:0 12px 32px rgba(24,34,58,.13),0 2px 8px rgba(24,34,58,.06);
+}
+
+
+
+
+:scope button{font-family:inherit;font-size:inherit;cursor:pointer;border:none;background:none;color:inherit}
+:scope input,:scope select,:scope textarea{font-family:inherit;font-size:13px;color:var(--sy-ink);box-sizing:border-box;
+  border:1px solid var(--sy-line);border-radius:var(--sy-r);padding:6px 9px;background:#fff;width:100%}
+:scope input:focus,:scope select:focus,:scope textarea:focus{outline:none;border-color:var(--sy-brand);box-shadow:0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent)}
+:scope input[readonly]{background:var(--sy-bg-2);color:var(--sy-ink-2)}
+
+
+:scope .chip{display:inline-flex;align-items:center;gap:5px;font-size:11.5px;padding:3px 9px;
+  border-radius:999px;white-space:nowrap}
+:scope .chip.ok{background:var(--sy-ok-bg);color:var(--sy-ok)}
+:scope .chip.warn{background:var(--sy-warn-bg);color:var(--sy-warn)}
+:scope .chip.danger{background:var(--sy-danger-bg);color:var(--sy-danger)}
+:scope .chip.brand{background:var(--sy-brand-bg);color:var(--sy-brand-dark)}
+:scope .chip.ghost{background:var(--sy-bg-2);color:var(--sy-ink-3)}
+/* 任务「类型」列：三种迁移模式各一个色系，与总览卡模式配色保持一致 */
+:scope .chip.mode-full{background:var(--brand-soft);color:var(--brand-strong)}
+:scope .chip.mode-incr{background:#faeeda;color:#854f0b}
+:scope .chip.mode-cdc{background:#e1f5ee;color:#0f6e56}
+/* 操作列固定窄宽，三点按钮不随表头文字撑开 */
+:scope .v3-table th.col-ops,
+:scope .v3-table td.col-ops{text-align:right}
+/* 任务列表固定列宽：新增「类型」列后内容把表撑到 1450px，横向滚动会把操作列推到可视区外。
+   固定布局让每列按百分比分配；表头允许换行，否则 nowrap 的 longest word 会顶住下限，
+   使 width:100% 失效、表格继续溢出。 */
+:scope .v3-task-list .v3-table{table-layout:fixed;width:100%;min-width:0}
+:scope .v3-task-list .v3-table th{white-space:normal;word-break:break-word;line-height:1.35}
+:scope .v3-task-list .v3-table th:nth-child(1),
+:scope .v3-task-list .v3-table td:nth-child(1){width:22%}
+:scope .v3-task-list .v3-table th:nth-child(2),
+:scope .v3-task-list .v3-table td:nth-child(2){width:9%}
+:scope .v3-task-list .v3-table th:nth-child(3),
+:scope .v3-task-list .v3-table td:nth-child(3){width:15%}
+:scope .v3-task-list .v3-table th:nth-child(4),
+:scope .v3-task-list .v3-table td:nth-child(4){width:9%}
+:scope .v3-task-list .v3-table th:nth-child(5),
+:scope .v3-task-list .v3-table td:nth-child(5){width:15%}
+:scope .v3-task-list .v3-table th:nth-child(6),
+:scope .v3-task-list .v3-table td:nth-child(6){width:10%}
+:scope .v3-task-list .v3-table th:nth-child(7),
+:scope .v3-task-list .v3-table td:nth-child(7){width:14%}
+:scope .v3-task-list .v3-table th:nth-child(8),
+:scope .v3-task-list .v3-table td:nth-child(8){width:6%}
+:scope .v3-task-list .v3-table td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 菜单展开时保持按下感：淡底 + 品牌色图标，不加粗描边，避免和表格线打架。 */
+:scope .icon-btn.on,
+:scope .icon-btn[aria-expanded="true"]{border-color:transparent;
+  background:var(--sy-brand-bg);color:var(--sy-brand-dark)}
+
+:scope .views{display:flex;gap:2px;border-bottom:1px solid var(--sy-line);margin-bottom:22px}
+:scope .views button{padding:10px 18px;font-size:13.5px;color:var(--sy-ink-3);font-weight:500;
+  border-bottom:2px solid transparent;margin-bottom:-1px;display:flex;align-items:center;gap:7px;
+  transition:color .15s}
+.views button:hover{color:var(--sy-ink-2)}
+:scope .views button.on{color:var(--sy-ink);border-bottom-color:var(--sy-brand);font-weight:600}
+:scope .views .cnt{font-size:11px;color:var(--sy-ink-4);background:var(--sy-bg-2);
+  padding:1px 6px;border-radius:999px;font-weight:400}
+
+:scope .notice{display:flex;gap:10px;padding:11px 15px;border-radius:var(--sy-r);background:var(--brand-tint);
+  border:1px solid var(--sy-line);color:var(--sy-ink-2);font-size:12.5px;line-height:1.65;margin-bottom:18px}
+:scope .notice b{color:var(--sy-ink);font-weight:600}
+
+:scope .body3{display:grid;grid-template-columns:180px minmax(0,1fr);gap:14px;align-items:start}
+:scope .rail{display:flex;flex-direction:column;gap:2px}
+:scope .rail button{display:flex;gap:11px;align-items:flex-start;padding:11px 12px;
+  border-radius:var(--sy-r);text-align:left;width:100%;transition:background .15s}
+.rail button:hover{background:var(--sy-bg-2)}
+:scope .rail button.on{background:var(--sy-brand-bg)}
+:scope .rail .dot{width:20px;height:20px;border-radius:50%;flex:none;display:flex;align-items:center;
+  justify-content:center;font-size:11px;border:1px solid var(--sy-line);color:var(--sy-ink-4);background:#fff}
+:scope .rail .done .dot{background:var(--sy-ok);border-color:var(--sy-ok);color:#fff}
+:scope .rail .on .dot{background:var(--sy-brand);border-color:var(--sy-brand);color:#fff}
+:scope .rail .t{display:block;font-weight:600;font-size:13px;color:var(--sy-ink-2)}
+:scope .rail .on .t{color:var(--sy-brand-dark)}
+:scope .rail .s{display:block;font-size:11.5px;color:var(--sy-ink-4);margin-top:2px}
+:scope .rail .on .s{color:var(--sy-brand-dark);opacity:.75}
+
+:scope .card{background:#fff;border:1px solid var(--sy-line);border-radius:var(--sy-r-lg);overflow:hidden;box-shadow:var(--sy-sh-1)}
+:scope .card-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:15px 18px;border-bottom:1px solid var(--sy-line-2)}
+:scope .card-h h3{font-size:14px;font-weight:600;letter-spacing:-.1px}
+:scope .card-h .sub{font-size:12px;color:var(--sy-ink-3);margin-top:3px}
+:scope .card-b{padding:18px}
+:scope .card-f{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:13px 18px;border-top:1px solid var(--sy-line-2);background:var(--brand-tint)}
+
+:scope .btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 15px;border-radius:var(--sy-r);font-weight:500;
+  border:1px solid var(--sy-line);background:#fff;color:var(--sy-ink-2);font-size:12.5px;white-space:nowrap}
+.btn:hover{border-color:var(--sy-brand);color:var(--sy-brand-dark)}
+:scope .btn.primary{background:var(--sy-brand);border-color:var(--sy-brand);color:#fff}
+.btn.primary:hover{background:var(--sy-brand-dark);border-color:var(--sy-brand-dark);color:#fff}
+.btn:disabled{background:var(--sy-bg-2);border-color:var(--sy-line);color:var(--sy-ink-4);cursor:not-allowed}
+:scope .btn.primary:disabled{background:var(--sy-brand);border-color:var(--sy-brand);color:#fff;opacity:.45;cursor:not-allowed}
+:scope .btn.sm{padding:4px 9px;font-size:11.5px}
+
+:scope .grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+:scope .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+:scope .field label{display:block;font-size:11.5px;color:var(--sy-ink-2);margin-bottom:4px}
+:scope .hint{font-size:11px;color:var(--sy-ink-4);margin-top:4px}
+
+:scope .ds-pair{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:10px;align-items:center}
+:scope .ds-card{border:1px solid var(--sy-line);border-radius:var(--sy-r);padding:11px 12px;background:var(--brand-tint)}
+:scope .ds-card .lbl{font-size:11px;color:var(--sy-ink-4);margin-bottom:5px}
+:scope .ds-card .nm{font-size:13px;font-weight:600;font-family:var(--sy-mono)}
+:scope .ds-card .meta{font-size:11px;color:var(--sy-ink-2);margin-top:5px;display:flex;gap:6px;flex-wrap:wrap}
+:scope .ds-arrow{display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--sy-ink-4)}
+:scope .ds-arrow .a{font-size:20px;line-height:1;color:var(--sy-brand)}
+:scope .ds-arrow .u{font-size:9px;color:var(--sy-warn);white-space:nowrap}
+
+:scope .ends{display:grid;grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr);gap:16px;margin-bottom:14px}
+:scope .end{min-width:0}
+:scope .elbl{font-size:12px;color:var(--sy-ink-3);margin-bottom:6px;font-weight:500;font-size:11px;color:var(--sy-ink-4);margin-bottom:5px}
+:scope .esel{width:100%;padding:7px 9px;border:1px solid var(--sy-line);border-radius:var(--sy-r);
+  background:#fff;font-size:12.5px;font-weight:600;font-family:var(--sy-mono);cursor:pointer}
+.esel:focus{outline:none;border-color:var(--sy-brand);box-shadow:0 0 0 2px var(--sy-brand-bg)}
+:scope .emeta{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+:scope .vol-bar{display:flex;align-items:center;gap:0;margin-top:12px;padding:12px 16px;
+  border:1px solid var(--sy-line);border-radius:var(--sy-r);background:var(--brand-tint);flex-wrap:wrap}
+:scope .vol-i{display:flex;flex-direction:column;gap:2px;padding-right:22px;margin-right:22px;
+  border-right:1px solid var(--sy-line)}
+.vol-i:last-of-type{border-right:none}
+:scope .vol-k{font-size:11px;color:var(--sy-ink-3)}
+:scope .vol-v{font-size:15px;font-weight:600;letter-spacing:-.2px;font-variant-numeric:tabular-nums}
+:scope .vol-v small{font-size:10.5px;font-weight:400;color:var(--sy-ink-4);letter-spacing:0}
+:scope .vol-note{margin-left:auto;font-size:10.5px;color:var(--sy-ink-4)}
+:scope .split-box{margin-top:14px;padding:14px 16px;border:1px solid var(--sy-line);
+  border-radius:var(--sy-r);background:var(--brand-tint)}
+:scope .sp-h{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+:scope .sp-t{font-size:12.5px;font-weight:600}
+:scope .sp-note{font-size:11px;color:var(--sy-ink-4)}
+:scope .sp-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px}
+:scope .sp-preview{margin-top:12px;padding-top:12px;border-top:1px dashed var(--sy-line)}
+:scope .sp-warn{font-size:11.5px;color:var(--sy-warn);background:var(--sy-warn-bg);
+  border:1px solid #f0dcb4;border-radius:5px;padding:8px 11px;line-height:1.6}
+:scope .sp-calc{font-size:11.5px;color:var(--sy-ink-2);margin-bottom:8px}
+:scope .sp-list{display:flex;flex-direction:column;gap:3px}
+:scope .sp-i{display:grid;grid-template-columns:74px minmax(0,1fr) 78px;gap:10px;
+  align-items:center;padding:5px 9px;background:#fff;border:1px solid var(--sy-line-2);
+  border-radius:4px;font-size:11px}
+:scope .sp-id{font-family:var(--sy-mono);color:var(--sy-ink-3);font-size:10.5px}
+:scope .sp-r{font-family:var(--sy-mono);color:var(--sy-ink-2);font-size:10.5px}
+:scope .sp-c{text-align:right;color:var(--sy-ink-4)}
+:scope .sp-row2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 18px}
+:scope .sp-list-tbl .sp-i{grid-template-columns:118px 92px minmax(0,1fr) 84px}
+:scope .sp-head{background:transparent !important;border:none !important;padding:0 9px !important;
+  font-size:10px;color:var(--sy-ink-4)}
+:scope .sp-pk{font-family:var(--sy-mono);font-size:10.5px;color:var(--sy-ink-2)}
+:scope .sp-pk.none{color:var(--sy-warn)}
+:scope .sp-key{font-size:10.5px;color:var(--sy-ink-3)}
+:scope .sp-key.ok{color:var(--sy-ok)}
+:scope .sp-key.warn{color:var(--sy-warn)}
+:scope .sp-c small{display:block;font-size:9.5px;color:var(--sy-ink-4);margin-top:1px}
+:scope .sp-calc code{font-family:var(--sy-mono);font-size:10px;background:rgba(0,0,0,.05);
+  padding:1px 4px;border-radius:3px}
+:scope .sp-rec{margin-top:10px;font-size:11px;color:var(--sy-ink-3);line-height:1.6}
+:scope .sp-rec b{font-family:var(--sy-mono);color:var(--sy-brand-dark);font-weight:600}
+:scope .sp-tip code{font-family:var(--sy-mono);font-size:10px;background:rgba(0,0,0,.05);
+  padding:1px 4px;border-radius:3px}
+:scope .sp-tip{margin-top:9px;font-size:10.5px;color:var(--sy-ink-4);line-height:1.6}
+:scope .pause-band{margin-bottom:14px;padding:13px 16px;border-radius:var(--sy-r);background:var(--sy-warn-bg);
+  border:1px solid #f0dcb4;color:#7a5410}
+:scope .pause-band.bad{background:var(--sy-danger-bg);border-color:#f0c9c7;color:var(--sy-danger)}
+:scope .pb-t{font-size:13px;font-weight:600}
+:scope .pb-d{font-size:11.5px;margin-top:5px;line-height:1.65}
+:scope .pb-d code{font-family:var(--sy-mono);font-size:10.5px;background:rgba(0,0,0,.05);
+  padding:1px 5px;border-radius:3px}
+:scope .ver-warn{margin-top:8px;padding:9px 12px;border-radius:var(--sy-r);background:var(--sy-danger-bg);
+  border:1px solid #f0c9c7;color:var(--sy-danger);font-size:11.5px;line-height:1.65}
+:scope .ver-warn b{font-weight:600}
+:scope .emeta{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+:scope .end-arrow{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:7px;
+  padding-top:20px}
+:scope .end-arrow .a{font-size:17px;line-height:1;color:var(--sy-ink-4);font-weight:400}
+:scope .end-arrow .kind{font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--sy-line);
+  color:var(--sy-ink-3);white-space:nowrap;background:#fff;letter-spacing:.02em}
+:scope .end-arrow .kind.hetero{border-color:#e8cfae;color:var(--sy-warn);background:var(--sy-warn-bg)}
+:scope .tpl-hint{font-size:12px;color:var(--sy-ink-3);padding:9px 13px;border-radius:var(--sy-r);
+  background:var(--sy-bg);border:1px solid var(--sy-line-2);margin-bottom:18px}
+:scope .tpl-hint b{color:var(--sy-ink);font-family:var(--sy-mono);font-weight:600}
+
+:scope .cdc-src{border:1px solid var(--sy-line);border-radius:var(--sy-r);background:#fff;overflow:hidden}
+:scope .cs-h{display:flex;align-items:center;gap:9px;padding:8px 11px;background:var(--brand-tint);
+  border-bottom:1px solid var(--sy-line);font-size:12px;font-weight:600}
+:scope .cs-h .chip{margin-left:auto}
+:scope .cs-kind{font-family:var(--sy-mono);font-size:11px}
+:scope .probe-g{border-bottom:1px solid var(--sy-line)}
+:scope .cdc-src .probe-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--sy-line)}
+:scope .cs-tip{padding:8px 11px;font-size:11px;color:var(--sy-ink-2);line-height:1.6}
+
+:scope .wm{border:1px solid var(--sy-line);border-radius:var(--sy-r);overflow:hidden;background:#fff}
+:scope .wm-h{display:flex;align-items:center;gap:9px;padding:8px 11px;background:var(--brand-tint);
+  border-bottom:1px solid var(--sy-line);font-size:12px;font-weight:600}
+:scope .wm-tip{font-size:10.5px;color:var(--sy-ink-3);font-weight:400;margin-left:auto}
+:scope .wm-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr) 64px minmax(0,1.15fr) 112px;
+  gap:8px;align-items:center;padding:7px 11px;border-bottom:1px solid var(--sy-line-2);font-size:12px}
+.wm-row:last-child{border-bottom:none}
+:scope .wm-row.head{background:#fafbfd;font-size:10.5px;color:var(--sy-ink-4);font-weight:600;padding:5px 11px}
+:scope .wm-row select,:scope .wm-row input{width:100%;padding:4px 6px;border:1px solid var(--sy-line);
+  border-radius:5px;font-size:11px;font-family:var(--sy-mono);background:#fff}
+:scope .wm-row .mono{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+:scope .scope-lock{margin:-4px 0 12px;padding:7px 11px;border-radius:var(--sy-r);
+  background:var(--sy-warn-bg);border:1px solid #f2e4bd;font-size:11px;color:var(--sy-warn)}
+.esel:disabled,select:disabled{opacity:.55;cursor:not-allowed;background:var(--sy-bg-2)}
+
+:scope .scope-box{border:1px solid var(--sy-line);border-radius:var(--sy-r);padding:11px 12px;
+  background:var(--brand-tint);margin:14px 0 12px}
+:scope .scope-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.scope-head>span:first-child{font-size:11.5px;font-weight:600;color:var(--sy-ink-2)}
+:scope .scope-say{margin-left:auto;font-size:11px;color:var(--sy-ink-3);font-family:var(--sy-mono)}
+:scope .scope-say.bad{color:var(--sy-danger);font-family:inherit}
+:scope .scope-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+:scope .obj-toggle{display:flex;align-items:center;gap:9px;margin-top:10px;padding-top:9px;
+  border-top:1px dashed var(--sy-line)}
+:scope .sw{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer;flex:none}
+:scope .sw input{width:auto;margin:0;cursor:pointer}
+:scope .obj-tip{font-size:10.5px;color:var(--sy-ink-3)}
+:scope .scope-lock{margin:9px 0 0;padding:7px 10px;border-radius:var(--sy-r);
+  background:var(--sy-warn-bg);border:1px solid #f2e4bd;font-size:11px;color:var(--sy-warn)}
+:scope .scope-lock.bad{background:var(--sy-danger-bg);border-color:#f3c9c9;color:var(--sy-danger)}
+:scope .cb.off{opacity:.35;cursor:not-allowed;background:var(--sy-bg-2);border-color:var(--sy-line)}
+:scope .pol{display:flex;gap:4px}
+:scope .pol .btn{padding:2px 7px;font-size:10.5px}
+
+:scope .pos-note{margin-top:10px;padding:8px 10px;border-radius:var(--sy-r);
+  background:var(--brand-tint);border:1px solid var(--sy-line);font-size:11px;color:var(--sy-ink-2);line-height:1.65}
+:scope .pos-note b{color:var(--sy-brand-dark)}
+:scope .dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;
+  padding-bottom:12px;border-bottom:1px solid var(--sy-line-2)}
+:scope .dgrid .dk{display:block;font-size:10.5px;color:var(--sy-ink-4);margin-bottom:3px}
+:scope .dgrid .dv{font-size:12.5px;font-weight:600}
+:scope .dgrid .dv.mono{font-family:var(--sy-mono);font-size:12px}
+:scope .scope-box{border:1px solid var(--sy-line);border-radius:var(--sy-r);padding:11px 12px;
+  background:var(--brand-tint);margin:14px 0 12px}
+:scope .scope-head{display:flex;align-items:center;gap:10px;margin-bottom:9px}
+.scope-head>span:first-child{font-size:11.5px;font-weight:600;color:var(--sy-ink-2)}
+:scope .scope-say{margin-left:auto;font-size:11px;color:var(--sy-ink-3);font-family:var(--sy-mono)}
+:scope .scope-say.bad{color:var(--sy-danger);font-family:inherit}
+:scope .scope-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
+:scope .obj-toggle{display:flex;align-items:center;gap:9px;margin-top:10px;padding-top:9px;
+  border-top:1px dashed var(--sy-line)}
+:scope .sw{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;cursor:pointer;flex:none}
+:scope .sw input{width:auto;margin:0;cursor:pointer}
+:scope .obj-tip{font-size:10.5px;color:var(--sy-ink-3)}
+:scope .scope-lock{margin:9px 0 0;padding:7px 10px;border-radius:var(--sy-r);
+  background:var(--sy-warn-bg);border:1px solid #f2e4bd;font-size:11px;color:var(--sy-warn)}
+:scope .scope-lock.bad{background:var(--sy-danger-bg);border-color:#f3c9c9;color:var(--sy-danger)}
+:scope .cb.off{opacity:.35;cursor:not-allowed;background:var(--sy-bg-2);border-color:var(--sy-line)}
+:scope .pol{display:flex;gap:4px}
+:scope .pol .btn{padding:2px 7px;font-size:10.5px}
+
+:scope .pos-note{margin-top:10px;padding:8px 10px;border-radius:var(--sy-r);
+  background:var(--brand-tint);border:1px solid var(--sy-line);font-size:11px;color:var(--sy-ink-2);line-height:1.65}
+:scope .pos-note b{color:var(--sy-brand-dark)}
+:scope .dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px;
+  padding-bottom:12px;border-bottom:1px solid var(--sy-line-2)}
+:scope .dgrid .dk{display:block;font-size:10.5px;color:var(--sy-ink-4);margin-bottom:3px}
+:scope .dgrid .dv{font-size:12.5px;font-weight:600}
+:scope .dgrid .dv.mono{font-family:var(--sy-mono);font-size:12px}
+:scope .sect{margin-bottom:18px}
+.sect:last-child{margin-bottom:0}
+:scope .sect-h{display:flex;align-items:baseline;gap:9px;padding-bottom:6px;margin-bottom:10px;
+  border-bottom:1px solid var(--sy-line-2)}
+.sect-h span:first-child{font-size:12px;font-weight:600;color:var(--sy-ink)}
+:scope .sect-n{margin-left:auto;font-size:10.5px;color:var(--sy-ink-3)}
+:scope .resolve{border:1px solid var(--sy-line);border-radius:var(--sy-r);overflow:hidden;background:#fff}
+:scope .rs-h{display:flex;align-items:center;gap:9px;padding:8px 11px;background:var(--brand-tint);
+  border-bottom:1px solid var(--sy-line);font-size:12px;font-weight:600}
+:scope .rs-say{margin-left:auto;font-size:10.5px;color:var(--sy-ink-3);font-weight:400}
+:scope .fchip{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+:scope .fc{font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--sy-line);
+  background:#fff;color:var(--sy-ink-2);cursor:pointer}
+:scope .fc b{font-weight:600;margin-left:3px;color:var(--sy-ink-3)}
+.fc:hover{border-color:var(--sy-brand)}
+:scope .fc.on{background:var(--sy-brand-bg);border-color:var(--sy-brand);color:var(--sy-brand-dark)}
+:scope .fc.on b{color:var(--sy-brand-dark)}
+
+:scope .rule-in{width:100%;padding:3px 7px;border:1px solid var(--sy-line);border-radius:5px;
+  font-size:11.5px;background:#fff}
+.rule-in:focus{outline:none;border-color:var(--sy-brand);box-shadow:0 0 0 2px var(--sy-brand-bg)}
+.rule-in:disabled{background:var(--sy-bg-2);color:var(--sy-ink-4)}
+:scope .rule-sel{width:100%;padding:3px 6px;border:1px solid var(--sy-line);border-radius:5px;
+  font-size:11.5px;background:#fff}
+:scope .ed-bar{display:flex;align-items:center;gap:8px}
+:scope .ed-n{font-size:11.5px;color:var(--sy-warn);font-weight:500}
+:scope #rules-tbl.editing td{background:#fffdf7}
+:scope .rdrawer{position:fixed;inset:0;z-index:74;display:none}
+:scope .rdrawer.on{display:block}
+:scope .rdrawer-mask{position:absolute;inset:0;background:rgba(24,32,48,.3)}
+:scope .rdrawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(1080px,96vw);background:var(--sy-bg);
+  display:flex;flex-direction:column;box-shadow:-10px 0 36px rgba(20,30,50,.2);
+  animation:rdIn .22s ease-out}
+@keyframes rdIn{from{transform:translateX(30px);opacity:.6}to{transform:none;opacity:1}}
+:scope .rdrawer-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:16px 22px;border-bottom:1px solid var(--sy-line);background:#fff}
+:scope .rdrawer-h h3{font-size:15px;font-weight:600}
+:scope .rdrawer-h .sub{margin-top:3px;font-size:11.5px;color:var(--sy-ink-3);font-family:var(--sy-mono)}
+:scope .rdrawer-h .x{font-size:21px;color:var(--sy-ink-4);padding:0 4px}
+:scope .rdrawer-b{flex:1;overflow-y:auto;padding:20px 22px 30px}
+:scope .rp-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:20px 24px;border-radius:var(--sy-r-lg);background:#fff;border:1px solid var(--sy-line);
+  box-shadow:var(--sy-sh-1);margin-bottom:14px;border-left:3px solid var(--sy-ok)}
+:scope .rp-hero.bad{border-left-color:var(--sy-danger)}
+:scope .rh-t{font-size:17px;font-weight:650;letter-spacing:-.3px}
+:scope .rh-d{font-size:12px;color:var(--sy-ink-3);margin-top:4px}
+:scope .rh-r{text-align:right}
+:scope .rh-big{font-size:30px;font-weight:680;letter-spacing:-1px;line-height:1;color:var(--sy-ok)}
+:scope .rp-hero.bad .rh-big{color:var(--sy-danger)}
+:scope .rh-s{font-size:11.5px;color:var(--sy-ink-3);margin-top:4px;font-variant-numeric:tabular-nums}
+:scope .rp-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+:scope .rp-card{background:#fff;border:1px solid var(--sy-line);border-radius:var(--sy-r-lg);padding:14px 16px}
+:scope .rp-card .k{font-size:11.5px;color:var(--sy-ink-3)}
+:scope .rp-card .v{font-size:20px;font-weight:640;margin-top:5px;letter-spacing:-.4px}
+:scope .rp-card .v small{font-size:11px;font-weight:400;color:var(--sy-ink-4)}
+:scope .rp-card .s{font-size:10.5px;color:var(--sy-ink-4);margin-top:3px}
+:scope .rp-card.ok .v{color:var(--sy-ok)}
+:scope .rp-card.bad .v{color:var(--sy-danger)}
+:scope .rp-sec{font-size:12.5px;font-weight:600;margin:18px 0 9px;display:flex;align-items:center;gap:8px}
+:scope .rp-sec .rp-n{font-weight:400;font-size:11px;color:var(--sy-ink-4)}
+:scope .rp-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;
+  background:#fff;border:1px solid var(--sy-line);border-radius:var(--sy-r);padding:14px 16px}
+:scope .rp-m{display:flex;flex-direction:column;gap:2px}
+:scope .rp-m span{font-size:10.5px;color:var(--sy-ink-3)}
+:scope .rp-m b{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+:scope .rp-tbl{background:#fff;border:1px solid var(--sy-line);border-radius:var(--sy-r);overflow:hidden}
+:scope .rp-tbl th{padding:8px 10px;font-size:10.5px}
+:scope .rp-tbl td{padding:8px 10px;font-size:11.5px}
+:scope .rpb{height:5px;border-radius:3px;background:var(--sy-line-2);overflow:hidden}
+:scope .rpb i{display:block;height:100%;background:var(--sy-ok);border-radius:3px}
+:scope .rpm{font-size:10px;color:var(--sy-ink-4);margin-top:4px}
+:scope .ldrawer{position:fixed;inset:0;z-index:72;display:none}
+:scope .ldrawer.on{display:block}
+:scope .ldrawer-mask{position:absolute;inset:0;background:rgba(24,32,48,.28)}
+:scope .ldrawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(800px,94vw);background:var(--sy-bg);
+  display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(20,30,50,.18);
+  animation:ldIn .2s ease-out}
+@keyframes ldIn{from{transform:translateX(28px);opacity:.6}to{transform:none;opacity:1}}
+:scope .ldrawer-h{display:flex;align-items:flex-start;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid var(--sy-line);background:#fff}
+:scope .ldrawer-h h3{font-size:14.5px;font-weight:600}
+:scope .ldrawer-h .sub{margin-top:3px;font-size:11.5px;color:var(--sy-ink-3);font-family:var(--sy-mono)}
+:scope .ldrawer-h .x{font-size:20px;color:var(--sy-ink-4);padding:0 2px}
+:scope .ldrawer-b{flex:1;overflow-y:auto;padding:18px 20px 28px}
+:scope .ldrawer-b .det-h{position:sticky;top:0;background:#fff;z-index:2;
+  margin:-18px -20px 16px;padding:11px 20px;border-bottom:1px solid var(--sy-line-2)}
+:scope .ldrawer-b .det-h h3{display:none}
+:scope .ldrawer-b .det-h > div{width:100%;justify-content:flex-end}
+.ldrawer-b .det-h:first-child{margin-top:-18px}
+:scope .ldrawer-b .det{margin-top:0;box-shadow:none}
+:scope .ldrawer-b .det + .det{margin-top:16px}
+:scope .ops{display:flex;align-items:center;gap:5px;justify-content:flex-end;white-space:nowrap}
+:scope .ops .btn.sm{padding:4px 9px;font-size:11.5px}
+/* 行内「更多操作」按钮：图标本身已经表达含义，再套一圈实心边框会在密集表格里
+   变成一排白方块，比原来的按钮更抢眼。这里改成无边框的轻量按钮，靠 hover 的
+   淡底提示可点，选中行时用品牌色底和描边呼应——视觉重量低于表格内容本身。
+   padding:0 必须显式写：通用 button 皮肤若回归会立刻把 14px 图标压成 0 宽。 */
+:scope .icon-btn{width:26px;height:26px;padding:0;flex:none;border-radius:6px;
+  border:1px solid transparent;background:transparent;color:var(--sy-ink-3);
+  line-height:0;display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+:scope .icon-btn:hover{background:var(--sy-bg-2);color:var(--sy-ink)}
+:scope .icon-btn:focus-visible{outline:2px solid var(--sy-brand);outline-offset:1px}
+:scope .icon-btn:disabled{opacity:.45;cursor:not-allowed;background:transparent}
+
+:scope .tmenu{position:fixed;z-index:95;min-width:176px;background:#fff;border:1px solid var(--sy-line);
+  border-radius:8px;box-shadow:var(--sy-sh-3);padding:5px}
+:scope .tmenu .mi{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  padding:8px 10px;border-radius:5px;font-size:12.5px;color:var(--sy-ink-2);text-align:left;
+  background:transparent;border:0;cursor:pointer;font-family:inherit;line-height:1.4}
+.tmenu .mi:hover{background:var(--sy-bg-2);color:var(--sy-ink)}
+:scope .tmenu .mi:disabled{color:var(--sy-ink-4);cursor:not-allowed}
+.tmenu .mi:disabled:hover{background:transparent}
+:scope .tmenu .mi.danger{color:var(--sy-danger)}
+.tmenu .mi.danger:hover{background:var(--sy-danger-bg)}
+:scope .tmenu .mh{font-size:10.5px;color:var(--sy-ink-4)}
+:scope .tmenu .sep{height:1px;background:var(--sy-line-2);margin:4px 2px}
+:scope .btn.danger{background:var(--sy-danger);border-color:var(--sy-danger);color:#fff}
+.btn.danger:hover{background:#a52824}
+:scope .cfm{position:fixed;inset:0;z-index:96;background:rgba(24,32,48,.32);
+  display:flex;align-items:center;justify-content:center;padding:20px}
+:scope .cfm-card{background:#fff;border-radius:10px;width:min(420px,100%);padding:20px;
+  box-shadow:var(--sy-sh-3)}
+:scope .cfm-card h4{font-size:14.5px;font-weight:600;margin-bottom:8px}
+:scope .cfm-card p{font-size:12.5px;color:var(--sy-ink-2);line-height:1.7}
+:scope .cfm-f{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+:scope .edit-flag{display:none;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--sy-r);
+  background:var(--sy-brand-bg);border:1px solid var(--sy-brand-line);color:var(--sy-brand-dark);
+  font-size:12.5px;margin-bottom:14px}
+:scope .toast{position:fixed;left:50%;bottom:42px;transform:translate(-50%,10px);
+  background:rgba(24,32,48,.92);color:#fff;font-size:12.5px;padding:9px 16px;
+  border-radius:8px;box-shadow:0 8px 24px rgba(20,30,50,.24);
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:90}
+:scope .toast.on{opacity:1;transform:translate(-50%,0)}
+:scope .drawer{position:fixed;inset:0;z-index:70;display:none}
+:scope .drawer.on{display:block}
+:scope .drawer-mask{position:absolute;inset:0;background:rgba(24,32,48,.28)}
+:scope .drawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(680px,96vw);background:#fff;
+  display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(20,30,50,.18);
+  animation:dwIn .18s ease-out}
+@keyframes dwIn{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+:scope .drawer-h{display:flex;align-items:flex-start;justify-content:space-between;
+  padding:13px 15px;border-bottom:1px solid var(--sy-line)}
+:scope .drawer-h h3{font-size:13.5px}
+:scope .drawer-h .sub{margin-top:3px;font-size:11px;color:var(--sy-ink-3);font-family:var(--sy-mono)}
+:scope .drawer-h .x{font-size:19px;color:var(--sy-ink-4);padding:0 2px}
+:scope .drawer-b{flex:1;overflow-y:auto;padding:14px 15px}
+:scope .drawer-f{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 15px;border-top:1px solid var(--sy-line);background:#fafbfd}
+:scope .dw-sec{font-size:11.5px;font-weight:600;color:var(--sy-ink-2);margin:14px 0 7px;
+  display:flex;align-items:center;gap:8px}
+.dw-sec:first-child{margin-top:0}
+:scope .dw-n{font-weight:400;font-size:10.5px;color:var(--sy-ink-3)}
+:scope .dw-all{font-weight:400;font-size:10.5px;color:var(--sy-ink-3);margin-left:auto;
+  display:flex;align-items:center;gap:4px;cursor:pointer}
+:scope .dw-all input{width:auto;margin:0}
+:scope .dw-modes{display:flex;gap:6px}
+:scope .dwm{flex:1;padding:7px 8px;border:1px solid var(--sy-line);border-radius:var(--sy-r);
+  background:#fff;font-size:11.5px;color:var(--sy-ink-2);cursor:pointer}
+.dwm:hover{border-color:var(--sy-brand)}
+:scope .dwm.on{background:var(--sy-brand-bg);border-color:var(--sy-brand);color:var(--sy-brand-dark);font-weight:600}
+:scope .dw-pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+:scope .dw-note{margin-top:10px;padding:9px 11px;border-radius:var(--sy-r);background:var(--sy-bg-2);
+  font-size:11px;color:var(--sy-ink-2)}
+:scope .dw-dm{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:6px}
+:scope .dw-dm .dm-i{font-size:10.5px;padding:5px 7px}
+:scope .dw-dm .dm-n{font-size:10px;min-width:0}
+:scope .dw-dm .dm-t{font-size:8.5px;flex:none}
+:scope .dw-dm .dm-arrow{font-size:9px}
+:scope .dw-dm .dm-i.muted{opacity:.45}
+:scope .dm-x{flex:none;width:15px;height:15px;border-radius:3px;border:1px solid var(--sy-line);
+  background:#fff;color:var(--sy-ink-4);font-size:11px;line-height:1;padding:0;
+  display:none;align-items:center;justify-content:center;margin-left:2px}
+.dm-i.linked:hover .dm-x{display:flex}
+.dm-x:hover{border-color:var(--sy-danger);color:var(--sy-danger);background:var(--sy-danger-bg)}
+:scope .dw-clr{margin-left:auto;font-size:10.5px;color:var(--sy-ink-4);padding:1px 6px;
+  border:1px solid var(--sy-line);border-radius:4px;background:#fff}
+.dw-clr:hover{color:var(--sy-danger);border-color:#f0c9c7}
+:scope .dw-all{margin-left:8px !important}
+:scope .dw-x-eg{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;
+  border-radius:3px;border:1px solid var(--sy-line);color:var(--sy-ink-3);font-size:10px}
+:scope .dm-x{flex:none;width:15px;height:15px;border-radius:3px;border:1px solid var(--sy-line);
+  background:#fff;color:var(--sy-ink-4);font-size:11px;line-height:1;padding:0;
+  display:none;align-items:center;justify-content:center;margin-left:2px}
+.dm-i.linked:hover .dm-x{display:flex}
+.dm-x:hover{border-color:var(--sy-danger);color:var(--sy-danger);background:var(--sy-danger-bg)}
+:scope .dw-clr{margin-left:auto;font-size:10.5px;color:var(--sy-ink-4);padding:1px 6px;
+  border:1px solid var(--sy-line);border-radius:4px;background:#fff}
+.dw-clr:hover{color:var(--sy-danger);border-color:#f0c9c7}
+:scope .dw-all{margin-left:8px !important}
+:scope .dw-x-eg{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;
+  border-radius:3px;border:1px solid var(--sy-line);color:var(--sy-ink-3);font-size:10px}
+:scope .dw-leg{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:10px;color:var(--sy-ink-4)}
+:scope .dw-sum{font-size:11px;margin-top:2px}
+:scope .dw-sum th{padding:5px 7px;font-size:10px}
+:scope .dw-sum td{padding:4px 7px}
+:scope .dw-dm .dm-mid{justify-content:center}
+:scope .dw-dm .dm-mh{font-size:10.5px}
+:scope .dw-tbl{font-size:11px}
+:scope .dw-tbl th{padding:5px 7px;font-size:10px}
+:scope .dw-tbl td{padding:4px 7px}
+:scope .rs-bar{display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid var(--sy-line);
+  background:#fafbfd;font-size:11.5px}
+:scope .rs-all{display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--sy-ink-2)}
+:scope .rs-all input{width:auto;margin:0}
+:scope .rs-count{margin-left:auto;font-size:10.5px;color:var(--sy-ink-3)}
+:scope .fchip{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+:scope .fc{font-size:11px;padding:4px 10px;border-radius:999px;border:1px solid var(--sy-line);
+  background:#fff;color:var(--sy-ink-2);cursor:pointer}
+:scope .fc b{font-weight:600;margin-left:3px;color:var(--sy-ink-3)}
+.fc:hover{border-color:var(--sy-brand)}
+:scope .fc.on{background:var(--sy-brand-bg);border-color:var(--sy-brand);color:var(--sy-brand-dark)}
+:scope .fc.on b{color:var(--sy-brand-dark)}
+
+:scope .rule-in{width:100%;padding:3px 7px;border:1px solid var(--sy-line);border-radius:5px;
+  font-size:11.5px;background:#fff}
+.rule-in:focus{outline:none;border-color:var(--sy-brand);box-shadow:0 0 0 2px var(--sy-brand-bg)}
+.rule-in:disabled{background:var(--sy-bg-2);color:var(--sy-ink-4)}
+:scope .rule-sel{width:100%;padding:3px 6px;border:1px solid var(--sy-line);border-radius:5px;
+  font-size:11.5px;background:#fff}
+:scope .ed-bar{display:flex;align-items:center;gap:8px}
+:scope .ed-n{font-size:11.5px;color:var(--sy-warn);font-weight:500}
+:scope #rules-tbl.editing td{background:#fffdf7}
+:scope .rdrawer{position:fixed;inset:0;z-index:74;display:none}
+:scope .rdrawer.on{display:block}
+:scope .rdrawer-mask{position:absolute;inset:0;background:rgba(24,32,48,.3)}
+:scope .rdrawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(1080px,96vw);background:var(--sy-bg);
+  display:flex;flex-direction:column;box-shadow:-10px 0 36px rgba(20,30,50,.2);
+  animation:rdIn .22s ease-out}
+@keyframes rdIn{from{transform:translateX(30px);opacity:.6}to{transform:none;opacity:1}}
+:scope .rdrawer-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+  padding:16px 22px;border-bottom:1px solid var(--sy-line);background:#fff}
+:scope .rdrawer-h h3{font-size:15px;font-weight:600}
+:scope .rdrawer-h .sub{margin-top:3px;font-size:11.5px;color:var(--sy-ink-3);font-family:var(--sy-mono)}
+:scope .rdrawer-h .x{font-size:21px;color:var(--sy-ink-4);padding:0 4px}
+:scope .rdrawer-b{flex:1;overflow-y:auto;padding:20px 22px 30px}
+:scope .rp-hero{display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:20px 24px;border-radius:var(--sy-r-lg);background:#fff;border:1px solid var(--sy-line);
+  box-shadow:var(--sy-sh-1);margin-bottom:14px;border-left:3px solid var(--sy-ok)}
+:scope .rp-hero.bad{border-left-color:var(--sy-danger)}
+:scope .rh-t{font-size:17px;font-weight:650;letter-spacing:-.3px}
+:scope .rh-d{font-size:12px;color:var(--sy-ink-3);margin-top:4px}
+:scope .rh-r{text-align:right}
+:scope .rh-big{font-size:30px;font-weight:680;letter-spacing:-1px;line-height:1;color:var(--sy-ok)}
+:scope .rp-hero.bad .rh-big{color:var(--sy-danger)}
+:scope .rh-s{font-size:11.5px;color:var(--sy-ink-3);margin-top:4px;font-variant-numeric:tabular-nums}
+:scope .rp-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+:scope .rp-card{background:#fff;border:1px solid var(--sy-line);border-radius:var(--sy-r-lg);padding:14px 16px}
+:scope .rp-card .k{font-size:11.5px;color:var(--sy-ink-3)}
+:scope .rp-card .v{font-size:20px;font-weight:640;margin-top:5px;letter-spacing:-.4px}
+:scope .rp-card .v small{font-size:11px;font-weight:400;color:var(--sy-ink-4)}
+:scope .rp-card .s{font-size:10.5px;color:var(--sy-ink-4);margin-top:3px}
+:scope .rp-card.ok .v{color:var(--sy-ok)}
+:scope .rp-card.bad .v{color:var(--sy-danger)}
+:scope .rp-sec{font-size:12.5px;font-weight:600;margin:18px 0 9px;display:flex;align-items:center;gap:8px}
+:scope .rp-sec .rp-n{font-weight:400;font-size:11px;color:var(--sy-ink-4)}
+:scope .rp-meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 18px;
+  background:#fff;border:1px solid var(--sy-line);border-radius:var(--sy-r);padding:14px 16px}
+:scope .rp-m{display:flex;flex-direction:column;gap:2px}
+:scope .rp-m span{font-size:10.5px;color:var(--sy-ink-3)}
+:scope .rp-m b{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+:scope .rp-tbl{background:#fff;border:1px solid var(--sy-line);border-radius:var(--sy-r);overflow:hidden}
+:scope .rp-tbl th{padding:8px 10px;font-size:10.5px}
+:scope .rp-tbl td{padding:8px 10px;font-size:11.5px}
+:scope .rpb{height:5px;border-radius:3px;background:var(--sy-line-2);overflow:hidden}
+:scope .rpb i{display:block;height:100%;background:var(--sy-ok);border-radius:3px}
+:scope .rpm{font-size:10px;color:var(--sy-ink-4);margin-top:4px}
+:scope .ldrawer{position:fixed;inset:0;z-index:72;display:none}
+:scope .ldrawer.on{display:block}
+:scope .ldrawer-mask{position:absolute;inset:0;background:rgba(24,32,48,.28)}
+:scope .ldrawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(800px,94vw);background:var(--sy-bg);
+  display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(20,30,50,.18);
+  animation:ldIn .2s ease-out}
+@keyframes ldIn{from{transform:translateX(28px);opacity:.6}to{transform:none;opacity:1}}
+:scope .ldrawer-h{display:flex;align-items:flex-start;justify-content:space-between;
+  padding:16px 20px;border-bottom:1px solid var(--sy-line);background:#fff}
+:scope .ldrawer-h h3{font-size:14.5px;font-weight:600}
+:scope .ldrawer-h .sub{margin-top:3px;font-size:11.5px;color:var(--sy-ink-3);font-family:var(--sy-mono)}
+:scope .ldrawer-h .x{font-size:20px;color:var(--sy-ink-4);padding:0 2px}
+:scope .ldrawer-b{flex:1;overflow-y:auto;padding:18px 20px 28px}
+:scope .ldrawer-b .det-h{position:sticky;top:0;background:#fff;z-index:2;
+  margin:-18px -20px 16px;padding:11px 20px;border-bottom:1px solid var(--sy-line-2)}
+:scope .ldrawer-b .det-h h3{display:none}
+:scope .ldrawer-b .det-h > div{width:100%;justify-content:flex-end}
+.ldrawer-b .det-h:first-child{margin-top:-18px}
+:scope .ldrawer-b .det{margin-top:0;box-shadow:none}
+:scope .ldrawer-b .det + .det{margin-top:16px}
+:scope .ops{display:flex;align-items:center;gap:5px;justify-content:flex-end;white-space:nowrap}
+:scope .ops .btn.sm{padding:4px 9px;font-size:11.5px}
+/* 行内「更多操作」按钮：图标本身已经表达含义，再套一圈实心边框会在密集表格里
+   变成一排白方块，比原来的按钮更抢眼。这里改成无边框的轻量按钮，靠 hover 的
+   淡底提示可点，选中行时用品牌色底和描边呼应——视觉重量低于表格内容本身。
+   padding:0 必须显式写：通用 button 皮肤若回归会立刻把 14px 图标压成 0 宽。 */
+:scope .icon-btn{width:26px;height:26px;padding:0;flex:none;border-radius:6px;
+  border:1px solid transparent;background:transparent;color:var(--sy-ink-3);
+  line-height:0;display:inline-flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:background .15s ease,color .15s ease,border-color .15s ease}
+:scope .icon-btn:hover{background:var(--sy-bg-2);color:var(--sy-ink)}
+:scope .icon-btn:focus-visible{outline:2px solid var(--sy-brand);outline-offset:1px}
+:scope .icon-btn:disabled{opacity:.45;cursor:not-allowed;background:transparent}
+:scope .tmenu{position:fixed;z-index:95;min-width:176px;background:#fff;border:1px solid var(--sy-line);
+  border-radius:8px;box-shadow:var(--sy-sh-3);padding:5px}
+:scope .tmenu .mi{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+  padding:8px 10px;border-radius:5px;font-size:12.5px;color:var(--sy-ink-2);text-align:left;
+  background:transparent;border:0;cursor:pointer;font-family:inherit;line-height:1.4}
+.tmenu .mi:hover{background:var(--sy-bg-2);color:var(--sy-ink)}
+:scope .tmenu .mi:disabled{color:var(--sy-ink-4);cursor:not-allowed}
+.tmenu .mi:disabled:hover{background:transparent}
+:scope .tmenu .mi.danger{color:var(--sy-danger)}
+.tmenu .mi.danger:hover{background:var(--sy-danger-bg)}
+:scope .tmenu .mh{font-size:10.5px;color:var(--sy-ink-4)}
+:scope .tmenu .sep{height:1px;background:var(--sy-line-2);margin:4px 2px}
+:scope .btn.danger{background:var(--sy-danger);border-color:var(--sy-danger);color:#fff}
+.btn.danger:hover{background:#a52824}
+:scope .cfm{position:fixed;inset:0;z-index:96;background:rgba(24,32,48,.32);
+  display:flex;align-items:center;justify-content:center;padding:20px}
+:scope .cfm-card{background:#fff;border-radius:10px;width:min(420px,100%);padding:20px;
+  box-shadow:var(--sy-sh-3)}
+:scope .cfm-card h4{font-size:14.5px;font-weight:600;margin-bottom:8px}
+:scope .cfm-card p{font-size:12.5px;color:var(--sy-ink-2);line-height:1.7}
+:scope .cfm-f{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+:scope .edit-flag{display:none;align-items:center;gap:10px;padding:10px 14px;border-radius:var(--sy-r);
+  background:var(--sy-brand-bg);border:1px solid var(--sy-brand-line);color:var(--sy-brand-dark);
+  font-size:12.5px;margin-bottom:14px}
+:scope .toast{position:fixed;left:50%;bottom:42px;transform:translate(-50%,10px);
+  background:rgba(24,32,48,.92);color:#fff;font-size:12.5px;padding:9px 16px;
+  border-radius:8px;box-shadow:0 8px 24px rgba(20,30,50,.24);
+  opacity:0;pointer-events:none;transition:opacity .18s,transform .18s;z-index:90}
+:scope .toast.on{opacity:1;transform:translate(-50%,0)}
+:scope .drawer{position:fixed;inset:0;z-index:70;display:none}
+:scope .drawer.on{display:block}
+:scope .drawer-mask{position:absolute;inset:0;background:rgba(24,32,48,.28)}
+:scope .drawer-panel{position:absolute;top:0;right:0;bottom:0;width:min(680px,96vw);background:#fff;
+  display:flex;flex-direction:column;box-shadow:-8px 0 32px rgba(20,30,50,.18);
+  animation:dwIn .18s ease-out}
+@keyframes dwIn{from{transform:translateX(24px);opacity:.6}to{transform:none;opacity:1}}
+:scope .drawer-h{display:flex;align-items:flex-start;justify-content:space-between;
+  padding:13px 15px;border-bottom:1px solid var(--sy-line)}
+:scope .drawer-h h3{font-size:13.5px}
+:scope .drawer-h .sub{margin-top:3px;font-size:11px;color:var(--sy-ink-3);font-family:var(--sy-mono)}
+:scope .drawer-h .x{font-size:19px;color:var(--sy-ink-4);padding:0 2px}
+:scope .drawer-b{flex:1;overflow-y:auto;padding:14px 15px}
+:scope .drawer-f{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:11px 15px;border-top:1px solid var(--sy-line);background:#fafbfd}
+:scope .dw-sec{font-size:11.5px;font-weight:600;color:var(--sy-ink-2);margin:14px 0 7px;
+  display:flex;align-items:center;gap:8px}
+.dw-sec:first-child{margin-top:0}
+:scope .dw-n{font-weight:400;font-size:10.5px;color:var(--sy-ink-3)}
+:scope .dw-all{font-weight:400;font-size:10.5px;color:var(--sy-ink-3);margin-left:auto;
+  display:flex;align-items:center;gap:4px;cursor:pointer}
+:scope .dw-all input{width:auto;margin:0}
+:scope .dw-modes{display:flex;gap:6px}
+:scope .dwm{flex:1;padding:7px 8px;border:1px solid var(--sy-line);border-radius:var(--sy-r);
+  background:#fff;font-size:11.5px;color:var(--sy-ink-2);cursor:pointer}
+.dwm:hover{border-color:var(--sy-brand)}
+:scope .dwm.on{background:var(--sy-brand-bg);border-color:var(--sy-brand);color:var(--sy-brand-dark);font-weight:600}
+:scope .dw-pick{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+:scope .dw-note{margin-top:10px;padding:9px 11px;border-radius:var(--sy-r);background:var(--sy-bg-2);
+  font-size:11px;color:var(--sy-ink-2)}
+:scope .dw-dm{display:grid;grid-template-columns:minmax(0,1fr) 44px minmax(0,1fr);gap:6px}
+:scope .dw-dm .dm-i{font-size:10.5px;padding:5px 7px}
+:scope .dw-dm .dm-n{font-size:10px;min-width:0}
+:scope .dw-dm .dm-t{font-size:8.5px;flex:none}
+:scope .dw-dm .dm-arrow{font-size:9px}
+:scope .dw-dm .dm-i.muted{opacity:.45}
+:scope .dm-x{flex:none;width:15px;height:15px;border-radius:3px;border:1px solid var(--sy-line);
+  background:#fff;color:var(--sy-ink-4);font-size:11px;line-height:1;padding:0;
+  display:none;align-items:center;justify-content:center;margin-left:2px}
+.dm-i.linked:hover .dm-x{display:flex}
+.dm-x:hover{border-color:var(--sy-danger);color:var(--sy-danger);background:var(--sy-danger-bg)}
+:scope .dw-clr{margin-left:auto;font-size:10.5px;color:var(--sy-ink-4);padding:1px 6px;
+  border:1px solid var(--sy-line);border-radius:4px;background:#fff}
+.dw-clr:hover{color:var(--sy-danger);border-color:#f0c9c7}
+:scope .dw-all{margin-left:8px !important}
+:scope .dw-x-eg{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;
+  border-radius:3px;border:1px solid var(--sy-line);color:var(--sy-ink-3);font-size:10px}
+:scope .dm-x{flex:none;width:15px;height:15px;border-radius:3px;border:1px solid var(--sy-line);
+  background:#fff;color:var(--sy-ink-4);font-size:11px;line-height:1;padding:0;
+  display:none;align-items:center;justify-content:center;margin-left:2px}
+.dm-i.linked:hover .dm-x{display:flex}
+.dm-x:hover{border-color:var(--sy-danger);color:var(--sy-danger);background:var(--sy-danger-bg)}
+:scope .dw-clr{margin-left:auto;font-size:10.5px;color:var(--sy-ink-4);padding:1px 6px;
+  border:1px solid var(--sy-line);border-radius:4px;background:#fff}
+.dw-clr:hover{color:var(--sy-danger);border-color:#f0c9c7}
+:scope .dw-all{margin-left:8px !important}
+:scope .dw-x-eg{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;
+  border-radius:3px;border:1px solid var(--sy-line);color:var(--sy-ink-3);font-size:10px}
+:scope .dw-leg{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:10px;color:var(--sy-ink-4)}
+:scope .dw-sum{font-size:11px;margin-top:2px}
+:scope .dw-sum th{padding:5px 7px;font-size:10px}
+:scope .dw-sum td{padding:4px 7px}
+:scope .dw-dm .dm-mid{justify-content:center}
+:scope .dw-dm .dm-mh{font-size:10.5px}
+:scope .dw-tbl{font-size:11px}
+:scope .dw-tbl th{padding:5px 7px;font-size:10px}
+:scope .dw-tbl td{padding:4px 7px}
+:scope .rs-bar{display:flex;align-items:center;gap:8px;padding:8px 11px;border-bottom:1px solid var(--sy-line);
+  background:#fafbfd;font-size:11.5px}
+:scope .rs-all{display:flex;align-items:center;gap:5px;cursor:pointer;color:var(--sy-ink-2)}
+:scope .rs-all input{width:auto;margin:0}
+:scope .rs-count{margin-left:auto;font-size:10.5px;color:var(--sy-ink-3)}
+:scope .st{display:inline-block;font-size:10px;padding:1px 5px;border-radius:3px;white-space:nowrap}
+:scope .st.ok{background:var(--sy-ok-bg,#e9f6ef);color:var(--sy-ok)}
+:scope .st.bad{background:var(--sy-danger-bg);color:var(--sy-danger)}
+:scope .st.warn{background:var(--sy-warn-bg);color:var(--sy-warn)}
+:scope .rs-scroll{overflow-x:hidden}
+:scope .rs-scroll table td{overflow:hidden}
+:scope .tpick{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.8fr) minmax(0,.95fr);gap:3px;min-width:0}
+:scope .tpick .rs-sel{min-width:0;width:100%}
+:scope .tpick .rs-sel{font-size:10px;padding:2px 2px;text-overflow:ellipsis}
+:scope .rs-sel{width:100%;padding:3px 6px;border:1px solid var(--sy-line);border-radius:5px;
+  font-size:11px;background:#fff;white-space:nowrap}
+:scope .rs-diff{border-top:1px solid var(--sy-line);padding:9px 11px;background:var(--brand-tint)}
+:scope .dm{display:grid;grid-template-columns:minmax(0,1fr) 132px minmax(0,1fr);gap:10px}
+:scope .dm-col{border:1px solid var(--sy-line);border-radius:var(--sy-r);overflow:hidden;background:#fff}
+:scope .dm-h{display:flex;align-items:center;justify-content:space-between;padding:6px 9px;
+  background:var(--brand-tint);border-bottom:1px solid var(--sy-line);font-size:11px;font-weight:600}
+:scope .dm-h span{font-weight:400;color:var(--sy-ink-3);font-size:10.5px}
+:scope .dm-list{max-height:330px;overflow-y:auto}
+:scope .dm-i{display:flex;align-items:center;gap:6px;padding:6px 9px;border-bottom:1px solid var(--sy-line-2);
+  font-size:11px;cursor:grab;background:#fff;transition:background .1s}
+.dm-i:last-child{border-bottom:none}
+.dm-i:hover{background:var(--sy-bg-2)}
+:scope .dm-i.linked{background:var(--sy-brand-bg)}
+:scope .dm-i.pk .dm-n{font-weight:600}
+:scope .dm-i.dragging{opacity:.45}
+:scope .dm-i.over{background:var(--sy-warn-bg);box-shadow:inset 0 0 0 1.5px var(--sy-warn)}
+:scope .dm-n{font-family:var(--sy-mono);font-size:11px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:scope .dm-t{font-family:var(--sy-mono);font-size:9.5px;color:var(--sy-ink-4);white-space:nowrap}
+:scope .dm-arrow{font-size:9.5px;color:var(--sy-brand-dark);white-space:nowrap}
+:scope .dm-mid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  text-align:center;padding:0 4px}
+:scope .dm-mh{font-size:11px;font-weight:600;color:var(--sy-brand-dark)}
+:scope .dm-tip{font-size:9.5px;color:var(--sy-ink-4);line-height:1.6}
+:scope .cmap{margin-top:7px;border:1px solid var(--sy-line);border-radius:var(--sy-r);overflow:hidden}
+:scope .cmap .tbl{font-size:11px}
+:scope .cmap .tbl th{padding:5px 8px;font-size:10px}
+:scope .cmap .tbl td{padding:4px 8px}
+:scope .cmap-in{width:100%;padding:3px 6px;border:1px solid var(--sy-line);border-radius:4px;
+  font-size:10.5px;font-family:var(--sy-mono);background:#fff}
+.cmap-in:focus{outline:none;border-color:var(--sy-brand);box-shadow:0 0 0 2px var(--sy-brand-bg)}
+:scope .rsd-h .rsd-n{float:right;font-weight:400;font-size:10.5px;color:var(--sy-ink-3)}
+:scope .rsd-h{font-size:11px;font-weight:600;color:var(--sy-ink-2);margin-bottom:6px}
+:scope .rsd-g{display:flex;flex-direction:column;gap:4px}
+:scope .rsd-i{display:flex;justify-content:space-between;gap:10px;font-size:11px;
+  padding:5px 9px;border-radius:5px;border:1px solid var(--sy-line-2)}
+.rsd-i span:first-child{font-family:var(--sy-mono);font-weight:600}
+:scope .rsd-i.bad{background:var(--sy-danger-bg);border-color:#f3c9c9;color:var(--sy-danger)}
+:scope .rsd-i.warn{background:var(--sy-warn-bg);border-color:#f2e4bd;color:var(--sy-warn)}
+
+:scope .tbl{width:100%;border-collapse:collapse;font-size:12.5px}
+:scope .tbl th{text-align:left;font-weight:600;font-size:11px;letter-spacing:.02em;color:var(--sy-ink-3);
+  padding:7px 9px;border-bottom:1px solid var(--sy-line);background:#fafbfd;white-space:nowrap}
+:scope .tbl td{padding:9px 11px;border-bottom:1px solid var(--sy-line-2);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:none}
+:scope .tbl .mono{font-family:var(--sy-mono);font-size:11.5px}
+:scope .tbl tr.warnrow{background:var(--sy-warn-bg)}
+:scope .tbl tr.badrow{background:var(--sy-danger-bg)}
+:scope .tblwrap{border:1px solid var(--sy-line);border-radius:var(--sy-r);overflow:auto;max-height:340px}
+
+:scope .mrow{display:grid;grid-template-columns:minmax(0,1fr) 84px 16px minmax(0,1fr) 118px 72px 42px;
+  gap:7px;align-items:center;padding:6px 9px;border-bottom:1px solid var(--sy-line-2)}
+:scope .mrow.head{background:#fafbfd;font-size:11px;color:var(--sy-ink-4);font-weight:600;
+  border-bottom:1px solid var(--sy-line)}
+:scope .mrow input,:scope .mrow select{padding:4px 6px;font-size:11.5px;border-radius:6px;min-width:0}
+:scope .cb{width:14px;height:14px;border:1px solid var(--sy-line);border-radius:3px;display:flex;
+  align-items:center;justify-content:center;cursor:pointer;background:#fff;margin:0 auto}
+:scope .cb.on{background:var(--sy-brand);border-color:var(--sy-brand);color:#fff;font-size:10px}
+:scope .role{font-size:10.5px;padding:2px 6px;border-radius:4px;text-align:center;cursor:pointer;
+  background:var(--sy-bg-2);color:var(--sy-ink-3);user-select:none}
+:scope .role.key{background:var(--sy-brand-bg);color:var(--sy-brand-dark)}
+:scope .role.cursor{background:#e6f6ef;color:#0f7a4a}
+
+:scope .tabs{display:flex;gap:3px;padding:0 14px;border-bottom:1px solid var(--sy-line-2);background:var(--brand-tint)}
+:scope .tabs button{padding:8px 12px;font-size:12px;color:var(--sy-ink-2);
+  border-bottom:2px solid transparent;margin-bottom:-1px}
+:scope .tabs button.on{color:var(--sy-brand-dark);border-bottom-color:var(--sy-brand);font-weight:600}
+:scope .tabs .mark{display:inline-block;width:6px;height:6px;border-radius:50%;
+  background:var(--sy-warn);margin-left:5px;vertical-align:middle}
+
+:scope .modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:14px}
+:scope .mode{border:1px solid var(--sy-line);border-radius:var(--sy-r);padding:13px 15px;text-align:left;
+  background:#fff;position:relative;transition:border-color .15s,background .15s}
+.mode:hover{border-color:var(--sy-ink-4)}
+:scope .mode.on{border-color:var(--sy-brand);background:#fff;box-shadow:inset 3px 0 0 var(--sy-brand)}
+:scope .mode.on .nm{color:var(--sy-brand-dark)}
+:scope .mode .h{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:5px}
+:scope .mode .nm{font-size:13px;font-weight:600}
+:scope .mode .ds{font-size:11.5px;color:var(--sy-ink-3);line-height:1.55}
+.mode:disabled{opacity:.55;cursor:not-allowed}
+
+:scope .mparam{display:none;border:1px solid var(--sy-line);border-radius:var(--sy-r);padding:12px;
+  margin-bottom:14px;background:var(--brand-tint)}
+:scope .mparam.on{display:block}
+:scope .mgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+:scope .mnote{font-size:11px;color:var(--sy-ink-2);line-height:1.65;margin-top:10px;
+  padding-left:9px;border-left:2px solid var(--sy-line-2)}
+:scope .mnote.bad{border-left-color:#e6a3a3;color:#a03a3a;background:var(--sy-danger-bg);
+  padding:7px 9px;border-radius:5px}
+
+:scope .probe{border:1px solid var(--sy-line);border-radius:var(--sy-r);overflow:hidden;background:#fff}
+:scope .probe-h{display:flex;align-items:center;gap:9px;padding:8px 11px;background:var(--brand-tint);
+  border-bottom:1px solid var(--sy-line);font-size:12px;font-weight:600}
+:scope .probe-h .chip{margin-left:auto}
+:scope .probe-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--sy-line)}
+:scope .pi{display:flex;justify-content:space-between;gap:8px;padding:7px 10px;background:#fff;font-size:11.5px}
+:scope .pi .pn{color:var(--sy-ink-2)}
+:scope .pi .pv{font-family:var(--sy-mono);font-size:10.5px}
+:scope .pi.ok .pv{color:var(--sy-ok)}
+:scope .pi.warn{background:#fffdf5}.pi.warn .pv{color:var(--sy-warn)}
+:scope .pi.bad{background:var(--sy-danger-bg)}.pi.bad .pv{color:var(--sy-danger)}
+
+:scope .chain{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px;
+  padding:9px 11px;border:1px dashed var(--brand-line);border-radius:var(--sy-r);background:#fff}
+:scope .chain .cn{font-family:var(--sy-mono);font-size:10.5px;padding:3px 8px;border-radius:4px;
+  background:var(--sy-brand-bg);color:var(--sy-brand-dark);border:1px solid var(--brand-line)}
+:scope .chain .cn.ok{background:#eefaf3;color:var(--sy-ok);border-color:#bfe6d0}
+:scope .chain i{color:var(--sy-ink-4);font-style:normal}
+:scope .chain .cc{flex:1 1 100%;font-size:10.5px;color:var(--sy-ink-3);line-height:1.6}
+
+:scope .seg{display:inline-flex;border:1px solid var(--sy-line);border-radius:var(--sy-r);overflow:hidden}
+:scope .seg button{padding:5px 13px;font-size:12px;color:var(--sy-ink-2);background:#fff}
+:scope .seg button+button{border-left:1px solid var(--sy-line)}
+:scope .seg button.on{background:var(--sy-brand);color:#fff}
+
+:scope .resolved{background:var(--sy-brand-bg);border:1px solid var(--brand-line);border-radius:var(--sy-r);
+  padding:9px 11px;font-size:11.5px;color:var(--sy-brand-dark);margin-top:10px;line-height:1.7}
+:scope .resolved b{font-family:var(--sy-mono)}
+
+:scope .findings{display:flex;flex-direction:column;gap:7px}
+:scope .finding{display:flex;gap:9px;align-items:flex-start;padding:9px 11px;border-radius:var(--sy-r);
+  border:1px solid var(--sy-line);font-size:12px;line-height:1.6;background:#fff}
+:scope .finding.bad{border-color:#f3c9c9;background:var(--sy-danger-bg)}
+:scope .finding.risk{border-color:#f2e4bd;background:var(--sy-warn-bg)}
+:scope .finding.appr{border-color:var(--brand-line);background:var(--sy-brand-bg)}
+:scope .finding .sev{font-size:10.5px;padding:2px 7px;border-radius:4px;flex:none;
+  font-weight:600;background:#fff;border:1px solid currentColor}
+:scope .finding.bad .sev{color:var(--sy-danger)}
+:scope .finding.risk .sev{color:var(--sy-warn)}
+:scope .finding.appr .sev{color:var(--sy-brand-dark)}
+:scope .finding .code{font-family:var(--sy-mono);font-size:10.5px;color:var(--sy-ink-4);margin-top:2px}
+
+:scope .sum{background:#fff;border:1px solid var(--sy-line);border-radius:var(--sy-r-lg);padding:13px;
+  position:sticky;top:20px}
+:scope .sum h4{font-size:12.5px;font-weight:600;margin-bottom:11px}
+:scope .sum .kv{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:4px 0}
+:scope .sum .kv .k{color:var(--sy-ink-2)}
+:scope .sum .kv .v{font-weight:600;text-align:right}
+:scope .sum .hr{border-top:1px solid var(--sy-line-2);margin:10px 0;padding-top:9px}
+:scope .sum .acts{display:flex;flex-direction:column;gap:6px;margin-top:12px}
+:scope .sum .acts .btn{justify-content:center;width:100%}
+:scope .sum .lock{font-size:11px;color:var(--sy-ink-4);text-align:center;margin-top:7px}
+
+:scope .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+:scope .metric{background:#fff;border:1px solid var(--sy-line);border-radius:var(--sy-r-lg);
+  padding:16px 18px 15px;box-shadow:var(--sy-sh-1);position:relative;overflow:hidden}
+.metric::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--sy-line)}
+:scope .metric .mtop{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+:scope .metric .mi{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;background:var(--sy-bg-2);color:var(--sy-ink-3);flex:none}
+:scope .metric .mi svg{width:16px;height:16px}
+:scope .metric .mi.brand{background:var(--sy-brand-bg);color:var(--sy-brand)}
+:scope .metric .mi.warn{background:var(--sy-warn-bg);color:var(--sy-warn)}
+:scope .metric .mi.danger{background:var(--sy-danger-bg);color:var(--sy-danger)}
+:scope .metric .msub{display:flex;align-items:center;gap:5px;margin-top:9px;
+  font-size:11px;color:var(--sy-ink-4);line-height:1.4}
+:scope .metric .dot{width:5px;height:5px;border-radius:50%;background:var(--sy-ink-4);flex:none}
+:scope .metric .dot.ok{background:var(--sy-ok)}
+:scope .metric .dot.warn{background:var(--sy-warn)}
+:scope .metric .dot.danger{background:var(--sy-danger)}
+.metric:has(.mi.brand)::before{background:var(--sy-brand)}
+.metric:has(.mi.warn)::before{background:var(--sy-warn)}
+.metric:has(.mi.danger)::before{background:var(--sy-danger)}
+:scope .metric .k{font-size:11.5px;color:var(--sy-ink-3);font-weight:500}
+:scope .metric .v{font-size:26px;font-weight:620;margin-top:5px;letter-spacing:-.5px;line-height:1.2}
+:scope .metric .v small{font-size:12px;font-weight:400;color:var(--sy-ink-4);letter-spacing:0}
+
+:scope .trow{display:grid;grid-template-columns:150px 92px 84px 80px minmax(140px,1fr) auto;
+  gap:14px;align-items:center;padding:13px 18px;border-bottom:1px solid var(--sy-line-2);font-size:12.5px}
+:scope .trow.head{background:#fafbfd;font-size:11px;color:var(--sy-ink-3);font-weight:600;
+  letter-spacing:.02em;border-bottom:1px solid var(--sy-line);padding-top:10px;padding-bottom:10px}
+:scope .trow.sel{background:var(--sy-brand-bg)}
+.trow:last-child{border-bottom:none}
+:scope .pbar{height:6px;border-radius:3px;background:var(--sy-line-2);overflow:hidden;margin-top:6px}
+:scope .pbar i{display:block;height:100%;background:var(--sy-brand)}
+:scope .pmeta{font-size:10.5px;color:var(--sy-ink-2);margin-top:3px}
+
+:scope .det{background:#fff;border:1px solid var(--sy-line);border-radius:var(--sy-r-lg);overflow:hidden}
+:scope .det-h{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 14px;border-bottom:1px solid var(--sy-line-2);flex-wrap:wrap}
+:scope .det-h h3{font-size:13px;font-weight:600;font-family:var(--sy-mono)}
+:scope .det-b{padding:14px}
+:scope .split2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+:scope .empty{border:1px dashed var(--sy-line);border-radius:var(--sy-r);padding:14px;text-align:center;
+  font-size:11.5px;color:var(--sy-ink-4);background:var(--brand-tint)}
+
+:scope .view{display:none}
+:scope .view.on{display:block}
+:scope .step{display:none}
+:scope .step.on{display:block}
+:scope .mparam{display:none;border:1px solid var(--sy-line-2);border-radius:var(--sy-r);padding:12px}
+:scope .mparam.on{display:block}
+
+:scope .mx{display:grid;grid-template-columns:132px repeat(4,minmax(0,1fr));gap:1px;background:var(--sy-line-2)}
+:scope .mx-corner,:scope .mx-h{display:flex;align-items:center;justify-content:center;padding:10px 8px;
+  background:#fafbfd;font-size:11.5px;font-weight:600;color:var(--sy-ink-2);white-space:nowrap}
+:scope .mx-corner{justify-content:flex-start;padding-left:12px;color:var(--sy-ink-4);font-weight:400}
+:scope .mx-c{display:flex;flex-direction:column;align-items:center;gap:2px;padding:13px 8px;
+  background:#fff;border:none;cursor:pointer;transition:background .12s}
+.mx-c:hover{background:var(--sy-bg-2)}
+:scope .mx-c.on{background:var(--sy-brand-bg);box-shadow:inset 0 0 0 1.5px var(--sy-brand)}
+:scope .mx-c b{font-size:14px;font-weight:600;color:var(--sy-ink);font-family:var(--sy-mono);letter-spacing:-.3px}
+:scope .mx-c span{font-size:10.5px;color:var(--sy-ink-3)}
+:scope .mx-c.homo b{color:var(--sy-ink)}
+:scope .mx-c.homo span{color:var(--sy-ink-3);border:1px solid var(--sy-line);border-radius:999px;padding:0 6px}
+:scope .rules-nav{display:flex;flex-direction:column;gap:2px}
+:scope .rules-nav button{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:8px 11px;border-radius:var(--sy-r);text-align:left;width:100%;font-size:12.5px;color:var(--sy-ink-2)}
+.rules-nav button:hover{background:var(--sy-bg-2)}
+:scope .rules-nav button.on{background:var(--sy-brand-bg);color:var(--sy-brand-dark);font-weight:600}
+:scope .rules-nav .n{font-size:11px;color:var(--sy-ink-4);font-weight:400}
+
+:scope .ver-bar{display:flex;align-items:center;gap:12px;padding:11px 16px;background:#fff;
+  border:1px solid #eae7e3;border-radius:var(--sy-r);margin-bottom:14px;flex-wrap:wrap}
+:scope .ver-bar .lbl{font-size:12px;color:var(--sy-ink-3);font-weight:500}
+:scope .ver-bar .v{font-size:12.5px;font-weight:600;color:var(--sy-ink)}
+
+:scope .tpl-bar{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:8px 11px;
+  border:1px solid var(--sy-line);border-radius:var(--sy-r);background:var(--brand-tint);margin-bottom:12px}
+:scope .tpl-bar .tb-name{font-family:var(--sy-mono);font-size:11.5px;font-weight:600;color:var(--sy-brand-dark)}
+:scope .tpl-bar .tb-meta{font-size:11px;color:var(--sy-ink-3)}
+
+/* ===== 屏幕自适应 ===== */
+@media (max-width:1240px){
+  :scope .wrap{padding:16px 16px 48px}
+  :scope .body3{grid-template-columns:160px minmax(0,1fr)}
+}
+@media (max-width:1024px){
+  /* 步骤条转为横向滚动，避免挤压内容 */
+  :scope .body3{grid-template-columns:minmax(0,1fr)}
+  :scope .rail{display:flex;flex-direction:row;gap:6px;overflow-x:auto;padding-bottom:4px}
+  :scope .rail button{flex:none;min-width:150px}
+  :scope .rail .s{display:none}
+  :scope .grid3{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :scope .scope-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :scope .metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  :scope .dw-dm{grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)}
+}
+@media (max-width:780px){
+  :scope .wrap{padding:12px 12px 40px}
+  :scope .grid3,:scope .scope-grid,:scope .mgrid,:scope .dw-pick{grid-template-columns:minmax(0,1fr)}
+  :scope .ends{grid-template-columns:minmax(0,1fr)}
+  :scope .fchip{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}
+  :scope .fc{flex:none}
+  :scope .trow{grid-template-columns:minmax(0,1fr) 72px 64px}
+  .trow>span:nth-child(3),.trow>span:nth-child(5){display:none}
+  :scope .modal-card,:scope .modal-card.wide{width:100%;max-height:92vh;overflow-y:auto}
+  :scope .drawer-panel{width:100%}
+  :scope .dm{grid-template-columns:minmax(0,1fr);gap:8px}
+  :scope .dm-mid{flex-direction:row;justify-content:center;padding:4px 0}
+  :scope .dw-dm{grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr)}
+  :scope .tblwrap{overflow-x:auto}
+  :scope .rs-scroll{overflow-x:auto}
+  :scope .rs-scroll table,:scope .tblwrap table{min-width:640px}
+}
+@media (max-width:560px){
+
+  :scope .tabs{gap:10px}
+  :scope .toast{left:12px;right:12px;transform:translateY(10px);text-align:center}
+  :scope .toast.on{transform:translateY(0)}
+}
+
+
+
+/* ===== 业务组件（保留现有 sy-* 类） ===== */
+/* Sync center styles, scoped to .hgdb.
+   Used by the manual §18 aligned SyncTab; every value it renders comes from the
+   real /api/v1/sync endpoints, never from local simulation. */
+/* 纵向间距不依赖 flex gap 一刀切：页签条上方保留呼吸感、下方清零，
+   让列表/编辑/规则卡直接贴住页签条分隔线。间距由各块 margin 显式控制。 */
+:scope .sy-demo {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+:scope .sy-head {
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+:scope .sy-head h2 {
+  margin: 0 0 5px;
+  font-size: 17px;
+  color: #312d28;
+}
+:scope .sy-head p {
+  margin: 0;
+  font-size: 12px;
+  color: #83786c;
+  line-height: 1.6;
+  max-width: 720px;
+}
+:scope .sy-head-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+:scope .sy-scope-strip {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  border: 1px solid #eae7e3;
+  border-radius: 8px;
+  background: var(--brand-tint);
+  color: #71675d;
+  font-size: 12px;
+  line-height: 1.7;
+}
+/* Multi-line table-pair editor: mono, compact, resize vertically only. */
+:scope .sy-pairs {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  line-height: 1.7;
+  resize: vertical;
+  min-height: 74px;
+  white-space: pre;
+}
+:scope .sy-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+:scope .sy-summary-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  padding: 13px;
+  border: 1px solid #ece9e6;
+  border-radius: 8px;
+  background: #fff;
+}
+:scope .sy-summary-grid span,
+:scope .sy-summary-grid small {
+  color: #83786c;
+  font-size: 11px;
+  line-height: 1.5;
+}
+:scope .sy-summary-grid strong {
+  color: #1e3a5f;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+:scope .sy-plan-objects {
+  padding: 12px 14px;
+  color: #4b443d;
+  font-size: 12px;
+  line-height: 1.7;
+}
+:scope .sy-plan-objects code {
+  overflow-wrap: anywhere;
+}
+:scope .sy-plan-objects p {
+  margin-bottom: 0;
+  color: #83786c;
+}
+:scope .sy-refresh-status {
+  color: #83786c;
+  font-size: 11px;
+  margin: 8px 0;
+}
+:scope .sy-stale {
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: #fff7ed;
+  color: #9a3412;
+  font-size: 12px;
+}
+:scope .sy-online {
+  font-size: 11px;
+  color: #0f9d6e;
+  background: #eafaf3;
+  border: 1px solid #bfe9d8;
+  border-radius: 12px;
+  padding: 4px 10px;
+}
+:scope .sy-new-btn {
+  border: 0;
+  border-radius: 6px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 13px;
+  cursor: pointer;
+}
+:scope .sy-new-btn:hover {
+  background: var(--brand-strong);
+}
+:scope .sy-notice {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--brand-tint);
+  border: 1px solid var(--brand-soft);
+  color: #6f655b;
+  border-radius: 9px;
+  padding: 11px 14px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+:scope .sy-notice b {
+  color: var(--brand-strong);
+}
+:scope .sy-notice-btn {
+  flex: 0 0 auto;
+  border: 1px solid var(--brand-soft);
+  background: #fff;
+  color: var(--brand);
+  font-size: 11px;
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+
+:scope .sy-mode-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+:scope .sy-mode-card {
+  background: #fff;
+  border: 1px solid #eeebe8;
+  border-radius: 10px;
+  padding: 14px 15px;
+}
+:scope .sy-mode-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+:scope .sy-mode-name {
+  font-size: 13px;
+  color: #312d28;
+}
+:scope .sy-mode-name b {
+  color: #61584f;
+  font-weight: 700;
+}
+:scope .sy-mode-tag {
+  font-size: 10px;
+  padding: 2px 7px;
+  border-radius: 4px;
+  white-space: nowrap;
+}
+:scope .sy-mode-tag.blue {
+  background: var(--brand-tint);
+  color: var(--brand);
+}
+:scope .sy-mode-tag.amber {
+  background: #fff7e8;
+  color: #a16207;
+}
+:scope .sy-mode-tag.green {
+  background: #eafaf3;
+  color: #0f9d6e;
+}
+:scope .sy-mode-desc {
+  margin: 0;
+  font-size: 11px;
+  color: #83786c;
+  line-height: 1.7;
+  min-height: 38px;
+}
+:scope .sy-mode-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid #f4f3f1;
+  font-size: 11px;
+  color: #83786c;
+}
+:scope .sy-mode-foot strong {
+  color: #312d28;
+  font-weight: 700;
+}
+:scope .sy-mode-state {
+  font-weight: 600;
+}
+:scope .sy-mode-state.green {
+  color: #0f9d6e;
+}
+:scope .sy-mode-state.blue {
+  color: var(--brand);
+}
+:scope .sy-mode-state.amber {
+  color: #a16207;
+}
+
+:scope .sy-panel {
+  background: #fff;
+  border: 1px solid #eeebe8;
+  border-radius: 10px;
+  overflow: hidden;
+}
+:scope .sy-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 14px;
+  background: var(--brand-tint);
+  border-bottom: 1px solid #f1efec;
+}
+:scope .sy-panel-head h3 {
+  margin: 0;
+  font-size: 13px;
+  color: #312d28;
+}
+:scope .sy-filter {
+  font-size: 11px;
+  color: #61584f;
+  border: 1px solid #e6e3e0;
+  border-radius: 6px;
+  padding: 5px 9px;
+  background: #fff;
+}
+:scope .sy-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+:scope .sy-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  color: #4b443d;
+}
+:scope .sy-table th {
+  text-align: left;
+  font-weight: 500;
+  font-size: 11px;
+  color: #afa69d;
+  padding: 9px 12px;
+  border-bottom: 1px solid #f1efec;
+  white-space: nowrap;
+}
+:scope .sy-table td {
+  padding: 11px 12px;
+  border-bottom: 1px solid #f6f4f2;
+  vertical-align: middle;
+}
+:scope .sy-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+:scope .sy-table tbody tr:hover {
+  background: var(--brand-tint);
+}
+:scope .sy-strong {
+  font-weight: 600;
+  color: #312d28;
+}
+:scope .sy-mono-dim {
+  font-size: 10px;
+  color: #afa69d;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  margin-top: 3px;
+}
+:scope .sy-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  white-space: nowrap;
+}
+:scope .sy-gran {
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  border: 1px solid transparent;
+}
+:scope .sy-gran.blue {
+  background: var(--brand-tint);
+  color: var(--brand);
+  border-color: var(--brand-soft);
+}
+:scope .sy-gran.indigo {
+  background: var(--brand-tint);
+  color: var(--brand-strong);
+  border-color: var(--brand-soft);
+}
+:scope .sy-gran.violet {
+  background: #f5efff;
+  color: #7c3aed;
+  border-color: #e2d5ff;
+}
+:scope .sy-progress-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:scope .sy-progress-track {
+  display: inline-block;
+  width: 84px;
+  height: 6px;
+  background: #f4f3f1;
+  border-radius: 6px;
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+:scope .sy-progress-fill {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+}
+:scope .sy-progress-fill.green {
+  background: #10b981;
+}
+:scope .sy-progress-fill.blue {
+  background: var(--brand);
+}
+:scope .sy-progress-text {
+  font-size: 11px;
+  color: #61584f;
+  white-space: nowrap;
+}
+:scope .sy-checkpoint {
+  margin-top: 4px;
+}
+:scope .sy-state {
+  font-size: 10px;
+  padding: 3px 9px;
+  border-radius: 12px;
+  border: 1px solid currentColor;
+  white-space: nowrap;
+}
+:scope .sy-state.run {
+  color: #0f9d6e;
+}
+:scope .sy-state.sync {
+  color: var(--brand);
+}
+:scope .sy-state.idle {
+  color: #83786c;
+}
+:scope .sy-right {
+  text-align: right;
+}
+:scope .sy-ctrl {
+  border: 0;
+  background: transparent;
+  color: var(--brand);
+  font-size: 11px;
+  padding: 2px 5px;
+  cursor: pointer;
+}
+:scope .sy-ctrl:hover {
+  text-decoration: underline;
+}
+:scope .sy-empty {
+  text-align: center;
+  color: #afa69d;
+  font-size: 12px;
+  padding: 22px !important;
+}
+
+:scope .sy-console {
+  background: #0f172a;
+  border-radius: 10px;
+  padding: 13px 15px;
+  color: #dad6d2;
+}
+:scope .sy-console-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-bottom: 9px;
+  border-bottom: 1px solid #312d28;
+}
+:scope .sy-console-title {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: #ece9e6;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:scope .sy-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10b981;
+}
+:scope .sy-console-meta {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 11px;
+  color: #afa69d;
+}
+:scope .sy-console-clear {
+  border: 0;
+  background: transparent;
+  color: #afa69d;
+  font-size: 11px;
+  cursor: pointer;
+}
+:scope .sy-console-clear:hover {
+  color: #fff;
+}
+:scope .sy-console-body {
+  margin-top: 9px;
+  max-height: 132px;
+  overflow-y: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 1.85;
+}
+:scope .sy-log {
+  color: #dad6d2;
+  word-break: break-word;
+}
+:scope .sy-log.info {
+  color: #dad6d2;
+}
+:scope .sy-log.success {
+  color: #34d399;
+}
+:scope .sy-log-time {
+  color: #83786c;
+}
+:scope .sy-log-empty {
+  color: #83786c;
+  padding: 14px 0;
+}
+
+:scope .sy-footer-note {
+  font-size: 11px;
+  line-height: 1.8;
+  color: #95897d;
+  background: var(--brand-tint);
+  border: 1px solid #f1efec;
+  border-radius: 9px;
+  padding: 11px 14px;
+}
+:scope .sy-footer-note b {
+  color: #72685d;
+}
+
+/* View switch: isolates the real configuration view from the carried-over demo. */
+:scope .syn-view-shell {
+  display: flex;
+  flex-direction: column;
+}
+:scope .syn-view-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 6px;
+  background: var(--brand-tint);
+  border: 1px solid #efece9;
+  border-radius: 10px;
+}
+:scope .syn-view-switch button {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #85796d;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+:scope .syn-view-switch button:hover {
+  color: var(--brand);
+}
+:scope .syn-view-switch button.active {
+  background: #fff;
+  border-color: #e7e5e2;
+  color: var(--brand);
+  box-shadow: 0 1px 4px rgba(30, 45, 90, 0.08);
+}
+:scope .syn-view-switch-note {
+  margin-left: auto;
+  font-size: 11px;
+  color: #aea69d;
+  padding-right: 6px;
+}
+@container hgdb-wb (max-width: 900px) {
+  :scope .sy-mode-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@container hgdb-wb (max-width: 720px) {
+  :scope .syn-view-switch-note {
+    margin-left: 0;
+    width: 100%;
+    padding: 0 6px 2px;
+  }
+}
+
+/* ---------- 手册 §18 重构新增：预检分级、字段映射、任务详情 ---------- */
+:scope .sy-notice.error {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+:scope .sy-notice.error b {
+  color: #7f1d1d;
+}
+:scope .sy-notice.ok {
+  background: #ecfdf5;
+  border-color: #a7f3d0;
+  color: #065f46;
+}
+:scope .sy-notice.ok b {
+  color: #064e3b;
+}
+:scope .sy-notice.warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+:scope .sy-notice.warn b {
+  color: #78350f;
+}
+:scope .sy-notice p {
+  margin: 3px 0 0;
+  font-weight: 400;
+}
+
+:scope .sy-mode-card {
+  cursor: pointer;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+:scope .sy-mode-card:hover {
+  border-color: var(--brand-line);
+}
+:scope .sy-mode-card.chosen {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
+:scope .sy-mapping {
+  margin-top: 12px;
+  padding: 12px 14px;
+  background: #fbfaf9;
+  border: 1px solid #f1efed;
+  border-radius: 9px;
+}
+:scope .sy-mapping p {
+  margin: 0 0 10px;
+}
+
+:scope .sy-task-detail {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid #eeebe8;
+  border-radius: 10px;
+  background: var(--brand-tint);
+}
+:scope .sy-table tbody tr.is-focus {
+  background: var(--brand-tint);
+}
+
+:scope .rw-segment button {
+  border: 1px solid #eae6e2;
+  background: #fff;
+  color: #61584f;
+  font-size: 12px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+:scope .rw-segment button.selected {
+  background: var(--brand-tint);
+  border-color: var(--brand-soft);
+  color: var(--brand);
+  font-weight: 600;
+}
+
+/* 暂停态说明：区分「可恢复」与「不可恢复」，避免用户以为一定能续跑 */
+.sy-pause-note {
+  margin: 10px 0 0;
+  padding: 9px 12px;
+  border-radius: 6px;
+  background: #fdf4e5;
+  border: 1px solid #f0dcb4;
+  color: #7a5410;
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+/* 启动确认弹窗：一次显式确认，替代原审批门 */
+.sy-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(24, 32, 48, 0.32);
+}
+.sy-confirm-card {
+  width: min(460px, 100%);
+  background: #fff;
+  border-radius: 10px;
+  padding: 20px 22px;
+  box-shadow: 0 16px 44px rgba(20, 30, 50, 0.22);
+}
+.sy-confirm-card h4 {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.sy-confirm-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: #625950;
+}
+.sy-confirm-card ul {
+  margin: 10px 0 0;
+  padding-left: 18px;
+  font-size: 12px;
+  line-height: 1.75;
+  color: #95897d;
+}
+.sy-confirm-f {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* ---------- 分片策略与按表推导（对标 Hgmigration-Core） ---------- */
+:scope .split-box {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border: 1px solid #eeebe8;
+  border-radius: 8px;
+  background: var(--brand-tint);
+}
+:scope .sp-h {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+:scope .sp-t { font-size: 12.5px; font-weight: 600; }
+:scope .sp-note { font-size: 11px; color: #aea69d; }
+:scope .sp-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px 18px;
+}
+/* 分片表：表名 / 主键 / 分片键 / 分片数 */
+:scope .sp-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 11.5px; }
+:scope .sp-table th {
+  text-align: left; font-size: 10.5px; font-weight: 500; color: #aea69d;
+  padding: 5px 8px; border-bottom: 1px solid #eeebe8;
+}
+:scope .sp-table td { padding: 7px 8px; border-bottom: 1px solid #f6f4f2; }
+:scope .sp-table tr:last-child td { border-bottom: none; }
+:scope .sp-tbl-name { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10.5px; }
+:scope .sp-pk { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10.5px; color: #625950; }
+:scope .sp-pk.none { color: #b7791f; }
+:scope .sp-key { font-size: 10.5px; color: #15803d; }
+:scope .sp-key.warn { color: #b7791f; }
+:scope .sp-num { text-align: right; font-variant-numeric: tabular-nums; }
+:scope .sp-num small { display: block; font-size: 9.5px; color: #aea69d; margin-top: 1px; }
+:scope .sp-tip {
+  margin-top: 10px; font-size: 10.5px; color: #95897d; line-height: 1.65;
+}
+:scope .sp-tip code {
+  font-family: ui-monospace, SFMono-Regular, monospace; font-size: 10px;
+  background: rgba(0, 0, 0, 0.05); padding: 1px 4px; border-radius: 3px;
+}
+:scope .sp-warn {
+  margin-top: 8px; padding: 8px 11px; border-radius: 5px;
+  background: #fdf4e5; border: 1px solid #f0dcb4; color: #7a5410;
+  font-size: 11px; line-height: 1.65;
+}
+
+/* 范围总量估算条 */
+:scope .vol-bar {
+  display: flex; align-items: center; flex-wrap: wrap;
+  margin-top: 12px; padding: 12px 16px;
+  border: 1px solid #eeebe8; border-radius: 8px; background: var(--brand-tint);
+}
+:scope .vol-i {
+  display: flex; flex-direction: column; gap: 2px;
+  padding-right: 22px; margin-right: 22px; border-right: 1px solid #eeebe8;
+}
+:scope .vol-i:last-of-type { border-right: none; }
+:scope .vol-k { font-size: 11px; color: #aea69d; }
+:scope .vol-v { font-size: 15px; font-weight: 600; letter-spacing: -0.2px; font-variant-numeric: tabular-nums; }
+:scope .vol-v small { font-size: 10.5px; font-weight: 400; color: #aea69d; }
+:scope .vol-note { margin-left: auto; font-size: 10.5px; color: #aea69d; }
+
+/* ---------- 响应式：大屏利用宽度，小屏逐级收敛 ---------- */
+/* 宽屏：分片表四列舒展，估算条不换行 */
+@container hgdb-wb (min-width: 1280px) {
+  :scope .sp-grid { gap: 14px 24px; }
+  :scope .vol-bar { flex-wrap: nowrap; }
+}
+/* 中等屏：参数两列 */
+@container hgdb-wb (max-width: 1100px) {
+  :scope .sp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  :scope .vol-i { padding-right: 16px; margin-right: 16px; }
+}
+/* 窄屏：全部单列，估算条换行 */
+@container hgdb-wb (max-width: 900px) {
+  :scope .sp-grid { grid-template-columns: minmax(0, 1fr); }
+  :scope .vol-bar { flex-direction: column; align-items: stretch; gap: 10px; }
+  :scope .vol-i {
+    flex-direction: row; align-items: baseline; justify-content: space-between;
+    padding: 0; margin: 0; border-right: none; border-bottom: 1px solid #f6f4f2; padding-bottom: 8px;
+  }
+  :scope .vol-i:last-of-type { border-bottom: none; padding-bottom: 0; }
+  :scope .vol-note { margin-left: 0; }
+  /* 分片表在窄屏隐藏「主键」列，保留结论列 */
+  :scope .sp-table th:nth-child(2),
+  :scope .sp-table td:nth-child(2) { display: none; }
+}
+@container hgdb-wb (max-width: 640px) {
+  :scope .split-box { padding: 12px; }
+  :scope .vol-v { font-size: 13.5px; }
+}
+
+/* ---------- 映射规则：控制条 / 精确表格 / 吸底保存条 ---------- */
+/* overflow:clip 不用 scroll 容器，吸底保存条才能相对窗口吸住 */
+:scope .sy-rules-card {
+  overflow: clip;
+}
+:scope .sy-rules {
+  display: flex;
+  flex-direction: column;
+}
+:scope .sy-rules-bar {
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  padding: 14px 20px;
+  border-bottom: 1px solid var(--sy-line-2);
+  background: var(--brand-tint);
+}
+:scope .sy-flow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+:scope .sy-sel {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 9px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--sy-line);
+  border-radius: var(--sy-r);
+  background: #fff;
+  transition: border-color .15s, box-shadow .15s;
+}
+:scope .sy-sel:focus-within {
+  border-color: var(--sy-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 10%, transparent);
+}
+:scope .sy-sel-k {
+  font-size: 10.5px;
+  letter-spacing: .04em;
+  color: var(--sy-ink-4);
+  white-space: nowrap;
+}
+:scope .sy-sel-w {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+:scope .sy-sel-w select {
+  appearance: none;
+  -webkit-appearance: none;
+  width: auto;
+  min-width: 104px;
+  height: 32px;
+  padding: 0 18px 0 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--sy-mono);
+  font-size: 12px;
+  color: var(--sy-ink);
+  cursor: pointer;
+}
+:scope .sy-sel-w select:focus {
+  outline: none;
+  border: 0;
+  box-shadow: none;
+}
+:scope .sy-sel-w::after {
+  content: "";
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  width: 5px;
+  height: 5px;
+  margin-top: -4px;
+  border-right: 1.2px solid var(--sy-ink-4);
+  border-bottom: 1.2px solid var(--sy-ink-4);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+:scope .sy-flow-arrow {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--sy-mono);
+  font-size: 14px;
+  color: var(--sy-ink-4);
+}
+
+/* 右侧读数：纯粹的数字，撑住信息密度又不占版面 */
+:scope .sy-metrics {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  margin-left: auto;
+}
+:scope .sy-metric {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+:scope .sy-metric b {
+  font-family: var(--sy-mono);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -.2px;
+  color: var(--sy-ink);
+  font-variant-numeric: tabular-nums;
+}
+:scope .sy-metric b.is-on {
+  color: var(--sy-brand);
+}
+:scope .sy-metric i {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--sy-ink-4);
+}
+
+:scope .sy-find {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  width: 196px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--sy-line);
+  border-radius: var(--sy-r);
+  background: #fff;
+  color: var(--sy-ink-4);
+  transition: border-color .15s, box-shadow .15s;
+}
+:scope .sy-find:focus-within {
+  border-color: var(--sy-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 10%, transparent);
+}
+:scope .sy-find input {
+  flex: 1;
+  width: 100%;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+}
+:scope .sy-find input:focus {
+  outline: none;
+  border: 0;
+  box-shadow: none;
+}
+
+:scope .sy-rules-table {
+  width: 100%;
+  overflow: auto;
+  max-height: min(58vh, 620px);
+}
+:scope .sy-rules-table table {
+  table-layout: fixed;
+  min-width: 640px;
+}
+:scope .sy-rules-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  height: 38px;
+  padding: 0 16px;
+  background: #fff;
+  border-bottom: 1px solid var(--sy-line);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  color: var(--sy-ink-4);
+  white-space: nowrap;
+}
+:scope .sy-rules-table tbody td {
+  padding: 11px 16px;
+  border-bottom: 1px solid var(--sy-line-2);
+  vertical-align: middle;
+}
+:scope .sy-row > td:first-child {
+  box-shadow: inset 2px 0 0 transparent;
+  transition: box-shadow .15s;
+}
+:scope .sy-row:hover {
+  background: var(--brand-tint);
+}
+:scope .sy-row.is-over {
+  background: var(--brand-tint);
+}
+:scope .sy-row.is-over > td:first-child {
+  box-shadow: inset 2px 0 0 var(--sy-brand);
+}
+:scope .sy-row.is-manual > td:first-child {
+  box-shadow: inset 2px 0 0 var(--sy-warn);
+}
+
+:scope .sy-types {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+:scope .sy-type {
+  padding: 1px 6px;
+  border: 1px solid var(--sy-line-2);
+  border-radius: 4px;
+  background: var(--sy-bg);
+  font-family: var(--sy-mono);
+  font-size: 11px;
+  line-height: 1.55;
+  color: var(--sy-ink-2);
+}
+
+/* 目标类型常驻可编辑：选择器写成 input.sy-map-in，
+   否则会被 workspace.css 的 input:not([type=checkbox]) 抢走边框与内边距 */
+:scope .sy-map {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:scope input.sy-map-in {
+  width: 100%;
+  max-width: 260px;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--sy-line);
+  border-radius: var(--sy-r);
+  background: #fff;
+  font-family: var(--sy-mono);
+  font-size: 12px;
+  letter-spacing: -.1px;
+  color: var(--sy-ink);
+  transition: border-color .15s, box-shadow .15s;
+}
+:scope input.sy-map-in::placeholder {
+  font-family: inherit;
+  color: var(--sy-ink-4);
+}
+:scope input.sy-map-in:hover:not(:disabled) {
+  border-color: var(--sy-brand-line);
+}
+:scope input.sy-map-in:focus {
+  outline: none;
+  border-color: var(--sy-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 10%, transparent);
+}
+:scope input.sy-map-in:disabled {
+  color: var(--sy-ink-4);
+}
+:scope .sy-map-def {
+  flex: none;
+  font-family: var(--sy-mono);
+  font-size: 10.5px;
+  color: #bfb8b0;
+  text-decoration: line-through;
+  text-decoration-color: #dad6d2;
+  white-space: nowrap;
+}
+
+:scope .sy-cond {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 11.5px;
+  color: var(--sy-ink-3);
+}
+:scope .sy-act {
+  text-align: right;
+}
+:scope .sy-reset {
+  padding: 3px 7px;
+  border-radius: 5px;
+  font-size: 11.5px;
+  color: var(--sy-ink-3);
+  transition: color .15s, background .15s;
+}
+:scope .sy-reset:hover:not(:disabled) {
+  color: var(--sy-brand-dark);
+  background: var(--sy-brand-bg);
+}
+:scope .sy-reset:disabled {
+  color: #d7d3cf;
+  cursor: default;
+}
+
+/* ---------- 类型候选（对齐参考实现的 TemplateTypeRelation 多候选语义） ---------- */
+:scope .sy-cand {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 7px;
+}
+:scope .sy-cand-i {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 7px;
+  border: 1px solid var(--sy-line);
+  border-radius: 5px;
+  background: #fff;
+  font-size: 11px;
+  cursor: pointer;
+  transition: border-color .15s, background .15s;
+}
+:scope .sy-cand-i code {
+  font-family: var(--sy-mono);
+  font-size: 10.5px;
+  color: var(--sy-ink-2);
+}
+:scope .sy-cand-i em {
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: .04em;
+  color: var(--sy-brand-dark);
+}
+:scope .sy-cand-i:hover:not(:disabled) {
+  border-color: var(--sy-brand-line);
+  background: var(--sy-brand-bg);
+}
+:scope .sy-cand-i.is-rec {
+  border-color: var(--sy-brand-line);
+}
+:scope .sy-cand-i.is-on {
+  border-color: var(--sy-brand);
+  background: var(--sy-brand-bg);
+  box-shadow: inset 0 0 0 1px var(--sy-brand);
+}
+
+/* ---------- 命名空间映射---------- */
+:scope .sy-ns {
+  padding: 15px 20px 18px;
+  border-top: 1px solid var(--sy-line-2);
+}
+:scope .sy-ns-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+:scope .sy-ns-h h4 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--sy-ink-2);
+}
+:scope .sy-ns-h h4 span {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--sy-bg-2);
+  font-family: var(--sy-mono);
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--sy-ink-4);
+  line-height: 16px;
+}
+:scope .sy-add {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border: 1px solid var(--sy-line);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 11.5px;
+  color: var(--sy-ink-3);
+  transition: border-color .15s, color .15s;
+}
+:scope .sy-add span {
+  font-family: var(--sy-mono);
+  font-size: 13px;
+  line-height: 1;
+}
+:scope .sy-add:hover:not(:disabled) {
+  border-color: var(--sy-brand);
+  color: var(--sy-brand-dark);
+}
+:scope .sy-add:disabled {
+  color: var(--sy-ink-4);
+  cursor: not-allowed;
+}
+:scope .sy-ns-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 14px minmax(0, 1fr) 26px;
+  align-items: center;
+  gap: 8px;
+  max-width: 720px;
+  margin-top: 9px;
+}
+:scope .sy-ns-row input {
+  height: 32px;
+  font-family: var(--sy-mono);
+  font-size: 11.5px;
+}
+:scope .sy-ns-arrow {
+  color: var(--sy-ink-4);
+  font-size: 11px;
+  text-align: center;
+}
+:scope .sy-ns-del {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 5px;
+  color: var(--sy-ink-4);
+  transition: color .15s, background .15s;
+}
+:scope .sy-ns-del span {
+  font-family: var(--sy-mono);
+  font-size: 15px;
+  line-height: 1;
+}
+:scope .sy-ns-del:hover:not(:disabled) {
+  color: var(--sy-danger);
+  background: var(--sy-danger-bg);
+}
+:scope .sy-ns-empty {
+  margin-top: 9px;
+  font-family: var(--sy-mono);
+  font-size: 11.5px;
+  color: var(--sy-ink-4);
+}
+
+:scope .sy-rule-empty {
+  padding: 30px 16px;
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--sy-ink-4);
+}
+
+:scope .sy-rule-status {
+  margin: 0;
+  padding: 9px 20px;
+  border-top: 1px solid var(--sy-line-2);
+  font-size: 11.5px;
+}
+:scope .sy-rule-status.is-error {
+  color: var(--sy-danger);
+  background: var(--sy-danger-bg);
+}
+:scope .sy-rule-status.is-ok {
+  color: var(--sy-ok);
+  background: var(--sy-ok-bg);
+}
+
+/* 保存条吸底：表一长也不用回滚去找按钮 */
+:scope .sy-rule-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 20px;
+  border-top: 1px solid var(--sy-line);
+  background: rgba(255, 255, 255, .94);
+  backdrop-filter: blur(8px);
+}
+:scope .sy-save-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--sy-ink-4);
+  white-space: nowrap;
+}
+:scope .sy-save-state i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #dddad6;
+}
+:scope .sy-save-state.is-dirty {
+  color: var(--sy-ink-2);
+}
+:scope .sy-save-state.is-dirty i {
+  background: var(--sy-brand);
+  box-shadow: 0 0 0 3px var(--sy-brand-bg);
+}
+:scope .sy-reason {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  flex: 0 1 420px;
+  height: 34px;
+  padding: 0 10px;
+  border: 1px solid var(--sy-line);
+  border-radius: var(--sy-r);
+  background: #fff;
+  transition: border-color .15s, box-shadow .15s;
+}
+:scope .sy-reason:focus-within {
+  border-color: var(--sy-brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 10%, transparent);
+}
+:scope .sy-reason-k {
+  flex: none;
+  font-size: 10.5px;
+  letter-spacing: .04em;
+  color: var(--sy-ink-4);
+}
+:scope .sy-reason input {
+  flex: 1;
+  width: 100%;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  font-size: 12px;
+}
+:scope .sy-reason input:focus {
+  outline: none;
+  border: 0;
+  box-shadow: none;
+}
+:scope .sy-rule-foot .btn {
+  height: 34px;
+  margin-left: auto;
+  padding: 0 18px;
+}
+
+@container hgdb-wb (max-width: 860px) {
+  :scope .sy-rules-bar {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  :scope .sy-flow {
+    width: 100%;
+  }
+  :scope .sy-sel {
+    flex: 1;
+  }
+  :scope .sy-sel-w {
+    flex: 1;
+  }
+  :scope .sy-sel-w select {
+    width: 100%;
+    min-width: 0;
+  }
+  :scope .sy-metrics {
+    margin-left: 0;
+  }
+  :scope .sy-find {
+    flex: 1;
+    width: auto;
+  }
+  :scope .sy-ns-row {
+    grid-template-columns: minmax(0, 1fr) 14px minmax(0, 1fr) 26px;
+  }
+}
+@container hgdb-wb (max-width: 640px) {
+  :scope .sy-ns-row {
+    grid-template-columns: minmax(0, 1fr) 26px;
+  }
+  :scope .sy-ns-arrow {
+    display: none;
+  }
+  :scope .sy-ns-row input:nth-of-type(1) {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  :scope .sy-ns-row input:nth-of-type(2) {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  :scope .sy-ns-del {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  :scope .sy-rule-foot {
+    flex-wrap: wrap;
+  }
+  :scope .sy-reason {
+    flex: 1 1 100%;
+  }
+}
+
+/* 总览跳转过来时高亮目标任务行（原型 .trow 结构） */
+:scope .sy-proto .trow.is-focus {
+  background: var(--brand-soft);
+  box-shadow: inset 2px 0 0 var(--brand);
+}
+
+/* 迁移任务列表：长 ID/长名称必须截断并保留 title，操作列允许换行，避免 1024 宽度下横向溢出。 */
+:scope .task-list .tblwrap table {
+  min-width: 0;
+}
+:scope .task-list .tbl th,
+:scope .task-list .tbl td {
+  padding: 8px 9px;
+}
+:scope .task-list .task-name {
+  max-width: 230px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:scope .task-list .task-id {
+  max-width: 230px;
+  font-size: 10px;
+  color: var(--sy-ink-4);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:scope .task-list .task-endpoints {
+  display: block;
+  max-width: 220px;
+  font-size: 11.5px;
+  color: var(--sy-ink-2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:scope .task-list .task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+:scope .task-list .task-actions .btn {
+  padding: 3px 7px;
+  font-size: 11px;
+}
+
+/* 桌面端（>=900px）保持步骤侧栏与筛选三列；1024 以下的长 ID 表格用固定列宽，操作按钮不再竖排。 */
+@media (min-width: 900px) {
+  :scope .sy-editor .body3 {
+    grid-template-columns: 170px minmax(0, 1fr);
+  }
+  :scope .sy-editor .rail {
+    flex-direction: column;
+    overflow: visible;
+    padding-bottom: 0;
+  }
+  :scope .sy-editor .rail button {
+    flex: none;
+    min-width: 0;
+  }
+  :scope .task-list .filter-grid {
+    grid-template-columns: minmax(220px, 1fr) 180px 110px;
+    align-items: end;
+  }
+}
+:scope .task-list .tblwrap table {
+  table-layout: fixed;
+  width: 100%;
+  min-width: 780px;
+}
+/* 筛选区两列：搜索占满，状态下拉贴右并与输入框底部对齐（标签已移除）。 */
+:scope .task-list .filter-grid {
+  grid-template-columns: minmax(0, 1fr) 180px;
+  align-items: end;
+}
+:scope .task-list .status-field select {
+  width: 100%;
+}
+:scope .task-list .task-actions .btn {
+  padding: 2px 6px;
+  font-size: 10.5px;
+  white-space: nowrap;
+}
+
+/* =========================================================================
+   Sync v2 visual layer
+   Only applies inside .sy-demo. No API, state or behavior is changed here.
+   ========================================================================= */
+:scope .sy-demo {
+  --sy-brand: var(--brand);
+  --sy-brand-dark: var(--brand-strong);
+  --sy-brand-bg: var(--brand-soft);
+  --sy-brand-line: var(--brand-line);
+  --sy-ink: oklch(0.22 0.012 70);
+  --sy-ink-2: oklch(0.42 0.012 70);
+  --sy-ink-3: oklch(0.56 0.012 70);
+  --sy-ink-4: oklch(0.68 0.012 70);
+  --sy-line: oklch(0.925 0.008 70);
+  --sy-line-2: oklch(0.96 0.005 70);
+  --sy-bg: oklch(0.975 0.004 70);
+  --sy-bg-2: oklch(0.955 0.006 70);
+  --sy-ok: oklch(0.52 0.12 158);
+  --sy-ok-bg: oklch(0.96 0.025 158);
+  --sy-warn: oklch(0.55 0.13 75);
+  --sy-warn-bg: oklch(0.97 0.03 85);
+  --sy-danger: oklch(0.55 0.19 27);
+  --sy-danger-bg: oklch(0.965 0.025 27);
+  --sy-r: 8px;
+  --sy-r-lg: 12px;
+  --sy-sh-1: 0 1px 2px oklch(0.2 0.012 70 / 0.05);
+  --sy-sh-2: 0 10px 30px oklch(0.2 0.012 70 / 0.07), 0 1px 2px oklch(0.2 0.012 70 / 0.04);
+  --sy-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  gap: 18px;
+  color: var(--sy-ink);
+  font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+:scope .sy-demo .chip {
+  gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  font-size: 11px;
+  font-weight: 550;
+  line-height: 18px;
+}
+
+:scope .sy-demo .chip::before {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.7;
+  content: "";
+}
+
+:scope .sy-demo .chip.ok {
+  border-color: oklch(0.88 0.05 158);
+}
+
+:scope .sy-demo .chip.brand {
+  border-color: var(--sy-brand-line);
+}
+
+:scope .sy-demo .chip.warn {
+  border-color: oklch(0.9 0.06 85);
+}
+
+:scope .sy-demo .chip.danger {
+  border-color: oklch(0.9 0.05 27);
+}
+
+/* 同步页顶部留白：卡片与导航、tab 之间保持呼吸感，但不过度下压。
+   底部同理收紧：列表要吃掉整屏剩余高度，页面本身不该再垫 12px 空白；
+   页脚与卡片的 28px 间距也压到 10px，让任务列表卡片尽量向下扩展，
+   多出的每一像素都变成可见表格行。 */
+:scope .fw-body:has([role="tabpanel"][aria-hidden="false"] .sy-demo) {
+  padding-top: 10px;
+  padding-bottom: 8px;
+  overflow-x: hidden;
+}
+:scope
+  .fw-body:has([role="tabpanel"][aria-hidden="false"] .sy-demo)
+  > .footer {
+  margin-top: 10px;
+}
+
+/* 任务列表自适应屏幕高度。
+   .fw-body 本身有确定高度（fw-main flex:1 → fw-shell height:100%），但默认是块级流，
+   卡片只能按内容撑开，于是大屏上表格只有 340px、下方留一大片空白。
+   这里把 fw-body → main → tabpanel → .sy-demo → 卡片这条链改成纵向 flex，
+   让卡片吃掉剩余高度，表格内部滚动。
+   小屏兜底：卡片给 min-height，内容放不下时仍由 fw-body 纵向滚动，
+   不会把行裁掉（宁可整页滚，也不要卡片内截断）。 */
+:scope
+  .fw-body:has([role="tabpanel"][aria-hidden="false"] .sy-demo) {
+  display: flex;
+  flex-direction: column;
+}
+:scope .fw-body > main[aria-label]:has(.sy-demo) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+:scope .fw-body main[aria-label] > div[role="tabpanel"]:has(.sy-demo) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-height: 0;
+}
+:scope .sy-demo:has(.v3-task-list) {
+  flex: 1 1 0;
+  min-height: 0;
+}
+/* 概览卡与视图切换条是固定高度的「页头」，不能被列表挤压。
+   flex 容器里的默认 flex-shrink:1 会在窄屏把概览卡压成一条线（实测 26px、文字被裁）。 */
+:scope .sy-demo > .sum-card,
+:scope .sy-demo > .views-row {
+  flex: 0 0 auto;
+}
+:scope .sy-demo .v3-task-list {
+  flex: 1 1 0;
+  min-height: 360px;
+  display: flex;
+  flex-direction: column;
+}
+:scope .sy-demo .v3-task-list > .card-b {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+/* 表格是唯一可伸缩区：其余（工具栏、错误提示、分页）保持自然高度。 */
+:scope .sy-demo .v3-task-list .tblwrap {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+}
+/* 分页条不许伸缩：在 flex 列里 flex-shrink:1 会把它压扁，按钮被裁。
+   上方留白清零：分页器直接压在表格区下边线上，最后一行与分页器之间
+   只隔 1px 边框，不再有任何空白带。 */
+:scope .sy-demo .v3-task-list > .card-b > .v3-pager {
+  flex: 0 0 auto;
+  margin-top: 0;
+}
+/* 卡片尾部不再留空：分页器是视觉终点，它下方的 padding 在矮屏上等于白扔
+   半行表格高度。左右留白保留，仅收掉底部（10px → 6px），分页器直接压在卡片内边线上。 */
+:scope .sy-demo .v3-task-list > .card-b {
+  padding-bottom: 6px;
+}
+:scope .sy-demo .v3-task-list .v3-toolbar,
+:scope .sy-demo .v3-task-list .notice {
+  flex: 0 0 auto;
+}
+
+/* 滑动式标签栏：与顶部业务 tab 完全同款尺度，左右两侧留出间距。
+   上方 10px 对概览卡，下方 0 —— 页签条分隔线就是内容区的上边线，
+   列表 / 编辑器 / 规则卡直接压线，不再有空白带。 */
+:scope .sy-demo .views-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+  min-width: 0;
+  max-width: 100%;
+  margin: 10px 0 0;
+  padding: 0 20px;
+}
+
+:scope .sy-demo .views {
+  display: flex;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  gap: 0;
+  margin: 0;
+  padding: 0 0 1px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+:scope .sy-demo .views::-webkit-scrollbar {
+  display: none;
+}
+
+:scope .sy-demo .views button {
+  position: relative;
+  flex: none;
+  margin: 0;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #61584f;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+  white-space: nowrap;
+  transition: color 0.18s ease;
+}
+
+:scope .sy-demo .views button:first-child {
+  padding-left: 0;
+}
+
+:scope .sy-demo .views button:hover {
+  background: transparent;
+  color: var(--brand);
+}
+
+:scope .sy-demo .views button.on {
+  background: transparent;
+  color: var(--brand);
+  font-weight: 600;
+  box-shadow: none;
+}
+
+/* 与顶部导航一致的 2px 滑动墨条，只画在激活项下方。 */
+:scope .sy-demo .views button.on::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--brand);
+  border-radius: 2px 2px 0 0;
+}
+
+:scope .sy-demo .views-actions {
+  display: flex;
+  flex: none;
+  gap: 6px;
+  margin-left: auto;
+  padding-bottom: 8px;
+}
+
+:scope .sy-demo .views-actions .btn {
+  border-radius: 0;
+  padding: 7px 15px;
+  font-size: 12px;
+}
+
+:scope .sy-demo .card {
+  border-radius: var(--sy-r-lg);
+  border-color: var(--sy-line);
+  box-shadow: var(--sy-sh-1);
+  animation: sy-rise 0.26s ease-out both;
+}
+
+/* 概览卡：主机指标 + 任务分布。数字优先、网格底纹、冷色渐变，窄屏纵向堆叠。 */
+:scope .sy-demo .sum-card {
+  position: relative;
+  overflow: hidden;
+  padding: 12px 16px;
+  border: 1px solid rgba(148, 163, 184, 0.22);
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+
+/* 极淡网格，只作为质感，不抢数字。 */
+:scope .sy-demo .sum-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    linear-gradient(color-mix(in srgb, var(--brand) 2.6%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--brand) 2.6%, transparent) 1px, transparent 1px);
+  background-size: 28px 28px;
+  -webkit-mask-image: radial-gradient(110% 90% at 50% 0%, #000 10%, transparent 80%);
+  mask-image: radial-gradient(110% 90% at 50% 0%, #000 10%, transparent 80%);
+}
+
+:scope .sy-demo .sum-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 24px;
+  right: 24px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--brand) 22%, transparent),
+    color-mix(in srgb, var(--brand) 10%, transparent),
+    transparent
+  );
+}
+
+:scope .sy-demo .sum-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 12px 28px;
+}
+
+:scope .sy-demo .sum-section {
+  position: relative;
+  min-width: 0;
+}
+
+:scope .sy-demo .sum-section + .sum-section {
+  padding-left: 26px;
+}
+
+:scope .sy-demo .sum-section + .sum-section::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  width: 1px;
+  background: linear-gradient(
+    180deg,
+    transparent,
+    color-mix(in srgb, var(--brand) 24%, transparent),
+    transparent
+  );
+}
+
+:scope .sy-demo .sum-h {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #4b443d;
+  letter-spacing: 0;
+}
+
+:scope .sy-demo .sum-h-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  color: var(--brand);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--brand) 16%, transparent), rgba(34, 211, 238, 0.1));
+  border: 1px solid color-mix(in srgb, var(--brand) 24%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--brand) 18%, transparent);
+}
+
+:scope .sy-demo .sum-h-icon svg {
+  width: 13px;
+  height: 13px;
+}
+
+:scope .sy-demo .sum-h-icon.task {
+  color: #7c3aed;
+  background: linear-gradient(135deg, rgba(124, 58, 237, 0.16), rgba(34, 211, 238, 0.1));
+  border-color: rgba(124, 58, 237, 0.24);
+  box-shadow: 0 0 12px rgba(124, 58, 237, 0.18);
+}
+
+:scope .sy-demo .sum-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: auto;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #0f766e;
+  background: rgba(16, 185, 129, 0.09);
+  border: 1px solid rgba(16, 185, 129, 0.22);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:scope .sy-demo .sum-live i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #10b981;
+  animation: sy-sum-pulse 1.8s ease-out infinite;
+}
+
+:scope .sy-demo .sum-live.active {
+  color: #0369a1;
+  background: rgba(14, 165, 233, 0.09);
+  border-color: rgba(14, 165, 233, 0.24);
+}
+
+:scope .sy-demo .sum-live.active i {
+  background: #0ea5e9;
+  animation-name: sy-sum-pulse-cyan;
+}
+
+@keyframes sy-sum-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.35);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 5px rgba(16, 185, 129, 0);
+  }
+}
+
+@keyframes sy-sum-pulse-cyan {
+  0% {
+    box-shadow: 0 0 0 0 rgba(14, 165, 233, 0.4);
+  }
+  70%,
+  100% {
+    box-shadow: 0 0 0 5px rgba(14, 165, 233, 0);
+  }
+}
+
+:scope .sy-demo .sum-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+:scope .sy-demo .sum-tile {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 6px 9px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  transition: border-color 0.15s ease;
+}
+
+:scope .sy-demo .sum-tile:hover {
+  border-color: color-mix(in srgb, var(--brand) 32%, transparent);
+}
+
+:scope .sy-demo .sum-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  color: var(--brand);
+  background:
+    radial-gradient(80% 80% at 30% 20%, rgba(255, 255, 255, 0.9), transparent 70%),
+    linear-gradient(135deg, color-mix(in srgb, var(--brand) 16%, transparent), rgba(34, 211, 238, 0.08));
+  border: 1px solid color-mix(in srgb, var(--brand) 20%, transparent);
+}
+
+:scope .sy-demo .sum-ico svg {
+  width: 16px;
+  height: 16px;
+}
+
+:scope .sy-demo .sum-tile.cpu .sum-ico {
+  color: #0891b2;
+  background:
+    radial-gradient(80% 80% at 30% 20%, rgba(255, 255, 255, 0.9), transparent 70%),
+    linear-gradient(135deg, rgba(8, 145, 178, 0.18), rgba(34, 211, 238, 0.08));
+  border-color: rgba(8, 145, 178, 0.22);
+}
+
+:scope .sy-demo .sum-tile.mem .sum-ico {
+  color: #7c3aed;
+  background:
+    radial-gradient(80% 80% at 30% 20%, rgba(255, 255, 255, 0.9), transparent 70%),
+    linear-gradient(135deg, rgba(124, 58, 237, 0.18), rgba(34, 211, 238, 0.08));
+  border-color: rgba(124, 58, 237, 0.22);
+}
+
+:scope .sy-demo .sum-tile.jvm .sum-ico {
+  color: #059669;
+  background:
+    radial-gradient(80% 80% at 30% 20%, rgba(255, 255, 255, 0.9), transparent 70%),
+    linear-gradient(135deg, rgba(5, 150, 105, 0.18), rgba(34, 211, 238, 0.08));
+  border-color: rgba(5, 150, 105, 0.22);
+}
+
+:scope .sy-demo .sum-tile-body {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+:scope .sy-demo .sum-k {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 10px;
+  letter-spacing: 0.08em;
+  color: #afa69d;
+}
+
+:scope .sy-demo .sum-chip {
+  padding: 0 5px;
+  border-radius: 999px;
+  font-style: normal;
+  font-size: 9px;
+  line-height: 14px;
+  letter-spacing: 0.04em;
+  color: var(--brand);
+  background: color-mix(in srgb, var(--brand) 8%, transparent);
+  border: 1px solid color-mix(in srgb, var(--brand) 16%, transparent);
+}
+
+:scope .sy-demo .sum-tile b {
+  font-size: 12.5px;
+  font-weight: 650;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:scope .sy-demo .sum-tile b small {
+  margin-left: 4px;
+  font-size: 10.5px;
+  font-weight: 500;
+  color: #83786c;
+}
+
+:scope .sy-demo .sum-stats {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+:scope .sy-demo .sum-stat {
+  --sum-accent: var(--brand);
+  grid-column: span 2;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 4px 8px 4px;
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid rgba(148, 163, 184, 0.2);
+  overflow: hidden;
+}
+
+/* 六个指标两行三等分：总数/成功/失败 + 全量/条件增量/CDC。 */
+:scope .sy-demo .sum-stat::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 9px;
+  right: 9px;
+  height: 2px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--sum-accent), transparent);
+  opacity: 0.75;
+}
+
+:scope .sy-demo .sum-stat.ok {
+  --sum-accent: #10b981;
+}
+
+:scope .sy-demo .sum-stat.danger {
+  --sum-accent: #ef4444;
+}
+
+:scope .sy-demo .sum-stat.mode-full {
+  --sum-accent: #6366f1;
+}
+
+:scope .sy-demo .sum-stat.mode-incr {
+  --sum-accent: #f59e0b;
+}
+
+:scope .sy-demo .sum-stat.mode-cdc {
+  --sum-accent: #06b6d4;
+}
+
+:scope .sy-demo .sum-stat b {
+  font-size: 15.5px;
+  line-height: 1.1;
+  font-weight: 650;
+  color: #0f172a;
+  font-variant-numeric: tabular-nums;
+}
+
+:scope .sy-demo .sum-stat.ok b {
+  color: #047857;
+}
+
+:scope .sy-demo .sum-stat.danger b {
+  color: #dc2626;
+}
+
+:scope .sy-demo .sum-stat.mode-full b {
+  color: #4338ca;
+}
+
+:scope .sy-demo .sum-stat.mode-incr b {
+  color: #b45309;
+}
+
+:scope .sy-demo .sum-stat.mode-cdc b {
+  color: #0e7490;
+}
+
+:scope .sy-demo .sum-line {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--sy-ink-3);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+:scope .sy-demo .sum-err {
+  margin-top: 8px;
+  font-size: 12px;
+  color: var(--sy-danger);
+}
+/* 指标加载失败时，概览卡整体变成一条错误提示：去掉网格底纹与「—」占位，
+   浅红底 + 细边框 + 圆形感叹号，只占一行高度，不再像一张空卡片里飘着一行红字。 */
+:scope .sy-demo .sum-card:has(> .sum-err) {
+  /* 与下方任务卡片左右对齐，和页签条之间留出间距。 */
+  margin: 0 0 4px;
+  display: flex;
+  align-items: center;
+  padding: 9px 14px;
+  border-color: #f3d0cd;
+  border-radius: 8px;
+  background: #fdf4f3;
+  box-shadow: none;
+}
+:scope .sy-demo .sum-card:has(> .sum-err)::before,
+:scope .sy-demo .sum-card:has(> .sum-err)::after,
+:scope .sy-demo .sum-card:has(> .sum-err) > .sum-line {
+  display: none;
+}
+:scope .sy-demo .sum-card > .sum-err {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: #b42318;
+}
+:scope .sy-demo .sum-card > .sum-err::before {
+  content: "!";
+  flex: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #d9534a;
+  color: #fff;
+  font: 700 11px/16px -apple-system, BlinkMacSystemFont, sans-serif;
+  text-align: center;
+}
+
+:scope .sy-demo .task-list:hover {
+  box-shadow: var(--sy-sh-2);
+}
+
+:scope .sy-demo .card-h {
+  align-items: center;
+  padding: 15px 20px;
+}
+
+:scope .sy-demo .card-h h3 {
+  font-size: 14.5px;
+  font-weight: 620;
+  letter-spacing: -0.015em;
+}
+
+:scope .sy-demo .card-h .sub {
+  margin-top: 3px;
+  font-size: 11.5px;
+  color: var(--sy-ink-3);
+}
+
+:scope .sy-demo .card-b {
+  padding: 16px 20px 18px;
+}
+
+:scope .sy-demo .card-f {
+  padding: 11px 20px;
+  background: oklch(0.982 0.004 70);
+}
+
+:scope .sy-demo .field label {
+  margin-bottom: 5px;
+  color: var(--sy-ink-3);
+  font-size: 11px;
+  font-weight: 550;
+  letter-spacing: 0.01em;
+}
+
+:scope .sy-demo .hint {
+  color: var(--sy-ink-4);
+  font-size: 11px;
+}
+
+:scope .sy-demo input:not([type="checkbox"]):not([type="radio"]),
+:scope .sy-demo select,
+:scope .sy-demo textarea {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border-color: var(--sy-line);
+  background: oklch(0.988 0.003 70);
+  font-size: 12.5px;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+:scope .sy-demo textarea {
+  height: auto;
+  min-height: 74px;
+  padding: 8px 10px;
+  line-height: 1.55;
+}
+
+:scope .sy-demo input:not([type="checkbox"]):not([type="radio"]):hover,
+:scope .sy-demo select:hover,
+:scope .sy-demo textarea:hover {
+  border-color: var(--sy-ink-4);
+}
+
+:scope .sy-demo input:not([type="checkbox"]):not([type="radio"]):focus,
+:scope .sy-demo select:focus,
+:scope .sy-demo textarea:focus {
+  border-color: var(--sy-brand);
+  background: #fff;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 13%, transparent);
+}
+
+:scope .sy-demo input[type="checkbox"],
+:scope .sy-demo input[type="radio"] {
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  accent-color: var(--sy-brand);
+}
+
+:scope .sy-demo .btn {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border-color: var(--sy-line);
+  background: #fff;
+  color: var(--sy-ink-2);
+  font-size: 12.5px;
+  font-weight: 550;
+  box-shadow: 0 1px 1px oklch(0.2 0.012 70 / 0.03);
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease,
+    box-shadow 0.15s ease, transform 0.12s ease;
+}
+
+:scope .sy-demo .btn:hover {
+  border-color: var(--sy-brand-line);
+  background: var(--sy-brand-bg);
+  color: var(--sy-brand-dark);
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--brand) 10%, transparent);
+}
+
+:scope .sy-demo .btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+:scope .sy-demo .btn.primary {
+  border-color: var(--brand-strong);
+  background: linear-gradient(180deg, var(--brand), var(--brand));
+  color: #fff;
+  box-shadow: 0 2px 6px color-mix(in srgb, var(--brand) 22%, transparent);
+}
+
+:scope .sy-demo .btn.primary:hover {
+  border-color: var(--brand-strong);
+  background: linear-gradient(180deg, var(--brand), var(--brand-strong));
+  color: #fff;
+  box-shadow: 0 4px 12px color-mix(in srgb, var(--brand) 28%, transparent);
+}
+
+:scope .sy-demo .btn:disabled {
+  border-color: var(--sy-line);
+  background: var(--sy-bg-2);
+  color: var(--sy-ink-4);
+  box-shadow: none;
+  transform: none;
+}
+
+:scope .sy-demo .btn.sm {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 11.5px;
+}
+
+:scope .sy-demo button:focus-visible {
+  outline: 2px solid var(--sy-brand);
+  outline-offset: 2px;
+}
+
+:scope .sy-demo .filter-grid {
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+:scope .sy-demo .search-line {
+  display: flex;
+  gap: 6px;
+}
+
+:scope .sy-demo .search-line input {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+:scope .sy-demo .search-line .btn {
+  flex: none;
+  height: 36px;
+}
+
+:scope .sy-demo .tblwrap {
+  border-radius: 10px;
+  border-color: var(--sy-line);
+  background: #fff;
+}
+
+:scope .sy-demo .tbl {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+:scope .sy-demo .tbl th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--sy-line);
+  background: oklch(0.972 0.004 70);
+  color: var(--sy-ink-3);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+:scope .sy-demo .tbl td {
+  padding: 11px 12px;
+  border-bottom: 1px solid var(--sy-line-2);
+  color: var(--sy-ink-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+:scope .sy-demo .tbl tbody tr {
+  transition: background 0.12s ease;
+}
+
+:scope .sy-demo .tbl tbody tr:hover {
+  background: oklch(0.978 0.008 70);
+}
+
+:scope .sy-demo .tbl tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+:scope .sy-demo .task-list .tbl td {
+  height: 58px;
+  padding: 10px 12px;
+}
+
+:scope .sy-demo .task-name {
+  max-width: 230px;
+  color: var(--sy-ink);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+:scope .sy-demo .task-id {
+  max-width: 230px;
+  margin-top: 2px;
+  color: var(--sy-ink-4);
+  font-size: 10px;
+}
+
+:scope .sy-demo .task-endpoints {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 240px;
+  overflow: hidden;
+  color: var(--sy-ink-2);
+  font-size: 11.5px;
+}
+
+:scope .sy-demo .ep-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:scope .sy-demo .ep-arrow {
+  flex: none;
+  color: var(--sy-brand);
+  font-family: var(--sy-mono);
+  font-size: 11px;
+}
+
+:scope .sy-demo .task-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+
+:scope .sy-demo .task-actions .btn {
+  height: 26px;
+  padding: 0 7px;
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  color: var(--sy-ink-3);
+  font-size: 11px;
+}
+
+:scope .sy-demo .task-actions .btn:hover {
+  border-color: transparent;
+  background: var(--sy-brand-bg);
+  color: var(--sy-brand-dark);
+  box-shadow: none;
+}
+
+:scope .sy-demo .pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+:scope .sy-demo .pager .hint {
+  font-family: var(--sy-mono);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  color: var(--sy-ink-3);
+}
+
+:scope .sy-demo .pager-right {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 18px;
+  margin-left: auto;
+  padding-right: 2px;
+  flex: none;
+}
+
+:scope .sy-demo .pager-size {
+  display: inline-flex;
+  flex: none;
+  flex-direction: row;
+  align-items: center;
+  gap: 7px;
+  min-width: max-content;
+  color: var(--sy-ink-3);
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+:scope .sy-demo .pager-size span {
+  white-space: nowrap;
+}
+
+:scope .sy-demo .pager-size select {
+  flex: none;
+  width: 64px;
+  min-width: 64px;
+  height: 28px;
+  padding: 0 6px;
+  border: 1px solid var(--sy-line);
+  border-radius: 7px;
+  background: #fff;
+  color: var(--sy-ink-2);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+:scope .sy-demo .pager-nav {
+  display: flex;
+  flex: none;
+  gap: 8px;
+}
+
+:scope .sy-demo .pager-nav .btn {
+  flex: none;
+  padding: 4px 10px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* =========================================================================
+   整页科技感：极淡环境光、标题强调条、实心表头与轻量悬停。
+   只叠加视觉，不改变任何布局尺寸和交互。
+   ========================================================================= */
+:scope .sy-demo {
+  gap: 0;
+  min-width: 0;
+  max-width: 100%;
+  /* 与其他页签一致：页面暖灰底上放白色卡片，不再额外铺一整块白底 + 环境光，
+     否则提示条、页签条和下面的任务卡片会在白底上互相「粘连」。 */
+  background: transparent;
+}
+
+/* 列向 flex 子项默认 min-width:auto，宽表会把整页撑出横向滚动。 */
+:scope .sy-demo > * {
+  min-width: 0;
+}
+
+:scope .sy-demo .sect {
+  position: relative;
+}
+
+:scope .sy-demo .sect-h span:first-child {
+  position: relative;
+  padding-left: 11px;
+}
+
+:scope .sy-demo .sect-h span:first-child::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: 3px;
+  height: 12px;
+  border-radius: 2px;
+  transform: translateY(-50%);
+  background: linear-gradient(180deg, var(--brand), #22d3ee);
+}
+
+:scope .sy-demo .tblwrap {
+  border-color: rgba(148, 163, 184, 0.22);
+  box-shadow: none;
+}
+
+:scope .sy-demo .tbl th {
+  padding: 11px 14px;
+  background: #fbfaf9;
+  border-bottom-color: rgba(148, 163, 184, 0.2);
+  color: #83786c;
+}
+
+:scope .sy-demo .tbl td {
+  padding: 14px 14px;
+  font-size: 13px;
+}
+
+:scope .sy-demo .tbl tbody tr:hover {
+  background: var(--brand-tint);
+  box-shadow: none;
+}
+
+/* 任务表放宽行距，减少描边和光效，保持信息密度但不拥挤。 */
+:scope .sy-demo .task-list .tbl th {
+  height: auto;
+  padding: 11px 14px;
+}
+
+:scope .sy-demo .task-list .tbl td {
+  height: auto;
+  padding: 14px;
+  font-size: 13px;
+}
+
+:scope .sy-demo .task-list .tbl tbody tr:hover {
+  background: var(--brand-tint);
+  box-shadow: none;
+}
+
+:scope .sy-demo input:focus,
+:scope .sy-demo select:focus,
+:scope .sy-demo textarea:focus {
+  border-color: color-mix(in srgb, var(--brand) 55%, transparent);
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
+:scope .sy-demo .empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 34px 12px;
+  text-align: center;
+}
+
+:scope .sy-demo .empty-t {
+  color: var(--sy-ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+:scope .sy-demo .empty-s {
+  margin-bottom: 8px;
+  color: var(--sy-ink-4);
+  font-size: 11.5px;
+}
+
+:scope .sy-demo .notice {
+  margin-bottom: 0;
+  border-radius: 10px;
+  background: oklch(0.982 0.004 70);
+  font-size: 12px;
+}
+
+:scope .sy-demo .detail-panel {
+  padding: 16px;
+  border: 1px solid var(--sy-line);
+  border-radius: 12px;
+  background: oklch(0.984 0.004 70);
+}
+
+:scope .sy-demo .detail-panel .sect-h {
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--sy-line);
+}
+
+:scope .sy-demo .detail-panel .sect-h span:first-child {
+  font-size: 13px;
+}
+
+:scope .sy-demo .detail-panel .tblwrap {
+  background: #fff;
+}
+
+:scope .sy-demo .sect-h span:first-child {
+  color: var(--sy-ink);
+}
+
+/* Editor: keep the six-step rail visible and make the form feel like one surface. */
+:scope .sy-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* 保存中的遮罩：盖住整块编辑器，明确「正在写配置」。
+   用 fixed 而不是 absolute：编辑器第 2 步能滚到好几屏高，absolute 的遮罩会把
+   提示卡片居中到「整块编辑器的中间」，那个位置常常落在视口外——用户只看到内容
+   变淡，却看不见任何提示。fixed 保证卡片永远在当前视口正中。 */
+:scope .sy-editor > .sy-saving {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(1.5px);
+  cursor: progress;
+  animation: sy-rise 0.16s ease-out both;
+}
+
+:scope .sy-saving .sy-saving-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 18px;
+  border: 1px solid var(--sy-line);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 8px 28px -12px rgba(15, 23, 42, 0.28);
+  color: var(--sy-brand-dark);
+}
+
+:scope .sy-saving .sy-saving-card b {
+  display: block;
+  color: var(--sy-ink);
+  font-size: 13px;
+}
+
+:scope .sy-saving .sy-saving-card span {
+  display: block;
+  margin-top: 2px;
+  color: var(--sy-ink-3);
+  font-size: 12px;
+}
+
+/* 转圈图标：与工作台其它等待态同一节奏。 */
+:scope .sy-spin {
+  animation: sy-spin 0.9s linear infinite;
+  flex: none;
+}
+
+/* 保存中按钮是 disabled 状态，但这里不该跟着变淡：
+   球在转、文字已经说明「保存中」，再压到 45% 透明度反而让人以为按钮失效了。 */
+:scope .btn.primary[aria-busy="true"]:disabled {
+  opacity: 1;
+  cursor: progress;
+}
+
+/* 表格内的行内等待态：对象清单逐表读元数据时占住结果格，
+   避免「空白 = 没有对象」的误读。 */
+:scope .sy-inline-loading {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sy-ink-3);
+  font-size: 12px;
+}
+
+/**
+ * 准备中提示。
+ *
+ * 点击「确认执行」到 executionId 返回之间，后端在编译计划。这条提示要让
+ * 「点击已生效」可见，所以用与运行中不同的中性底色，并在标题上带旋转图标。
+ */
+:scope .sy-preparing {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px 16px;
+  border: 1px solid var(--sy-line);
+  border-left: 3px solid var(--sy-accent, var(--brand));
+  border-radius: var(--sy-r-md, 8px);
+  background: var(--brand-tint);
+  color: var(--sy-ink-2);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+:scope .sy-preparing b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--sy-ink);
+}
+
+:scope .sy-editor > .card-h {
+  padding: 16px 20px;
+  border: 1px solid var(--sy-line);
+  border-radius: var(--sy-r-lg);
+  background: #fff;
+  box-shadow: var(--sy-sh-1);
+  animation: sy-rise 0.26s ease-out both;
+}
+
+:scope .sy-editor .body3 {
+  gap: 16px;
+}
+
+:scope .sy-editor .rail {
+  position: sticky;
+  top: 8px;
+  gap: 3px;
+  padding: 8px;
+  border: 1px solid var(--sy-line);
+  border-radius: var(--sy-r-lg);
+  background: #fff;
+  box-shadow: var(--sy-sh-1);
+  animation: sy-rise 0.28s ease-out both;
+}
+
+:scope .sy-editor .rail button {
+  padding: 10px;
+  border-radius: 9px;
+  transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+
+:scope .sy-editor .rail button:hover {
+  background: var(--sy-bg);
+}
+
+:scope .sy-editor .rail button.on {
+  background: linear-gradient(90deg, var(--sy-brand-bg), #fff);
+  box-shadow: inset 0 0 0 1px var(--sy-brand-line);
+}
+
+:scope .sy-editor .rail .dot {
+  width: 22px;
+  height: 22px;
+  font-size: 10.5px;
+  font-weight: 600;
+  box-shadow: 0 0 0 3px #fff;
+}
+
+:scope .sy-editor .rail .t {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+:scope .sy-editor .modes {
+  gap: 12px;
+}
+
+:scope .sy-editor .mode {
+  padding: 14px;
+  border-radius: 12px;
+  background: oklch(0.985 0.003 70);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease,
+    background 0.15s ease;
+}
+
+:scope .sy-editor .mode:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--sy-brand-line);
+  box-shadow: 0 4px 12px oklch(0.2 0.012 70 / 0.06);
+}
+
+:scope .sy-editor .mode.on {
+  border-color: var(--sy-brand);
+  background: linear-gradient(180deg, #fff, var(--sy-brand-bg));
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
+:scope .sy-editor .mode .nm {
+  font-size: 13px;
+  font-weight: 620;
+}
+
+:scope .sy-editor .mode .ds {
+  color: var(--sy-ink-3);
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+
+:scope .sy-editor .card-b {
+  padding: 18px 20px;
+}
+
+:scope .sy-editor .grid2 {
+  gap: 14px;
+}
+
+/* 合并后的第一步：任务标识与数据源放在同一屏，标识区独立成块。 */
+:scope .sy-editor .sy-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid var(--sy-line);
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--brand-tint), #fff);
+}
+
+:scope .sy-editor .sy-identity .field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+:scope .sy-editor .sy-identity .field label {
+  display: flex;
+  /* 全局 label 是 column，这里必须显式 row，否则必填星号会掉到下一行。 */
+  flex-direction: row;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 3px;
+  min-height: 18px;
+  /* 名称与备注必须同行对齐：标签与必填星号单行、左对齐，不随容器换行。 */
+  text-align: left;
+  white-space: nowrap;
+}
+
+:scope .sy-editor .sy-identity .field.required label::after {
+  content: "*";
+  color: var(--sy-danger);
+  font-weight: 600;
+}
+
+:scope .sy-editor .sy-identity input {
+  height: 36px;
+  padding: 0 11px;
+}
+
+:scope .sy-editor .sy-identity-name input {
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.1px;
+}
+
+:scope .sy-editor .sect .modes {
+  margin-bottom: 0;
+}
+
+:scope .sy-editor .card-b > .sect:last-child {
+  margin-bottom: 0;
+}
+
+@media (max-width: 760px) {
+  :scope .sy-demo .sum-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :scope .sy-demo .sum-section + .sum-section {
+    padding-left: 0;
+    padding-top: 14px;
+    border-top: 1px solid color-mix(in srgb, var(--brand) 12%, transparent);
+  }
+
+  :scope .sy-demo .sum-section + .sum-section::before {
+    display: none;
+  }
+
+  :scope .sy-demo .sum-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  :scope .sy-demo .views {
+    width: 100%;
+  }
+
+  :scope .sy-demo .views button {
+    flex: 1;
+    justify-content: center;
+  }
+
+  :scope .sy-demo .filter-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :scope .sy-demo .card-b {
+    padding: 14px;
+  }
+
+  :scope .sy-demo .task-list .tblwrap {
+    overflow-x: auto;
+  }
+
+  :scope .sy-demo .pager {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  :scope .sy-demo .pager-right {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  :scope .sy-demo .sy-editor .body3 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  :scope .sy-demo .sy-editor .rail {
+    position: static;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :scope .sy-demo *,
+  :scope .sy-demo *::before,
+  :scope .sy-demo *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Keep the task table readable inside the workbench content column. */
+:scope .sy-demo .task-list .tblwrap table {
+  min-width: 620px;
+}
+:scope .sy-demo .detail-actions {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+/* ---------- Sync editor v3: horizontal stepper + main form + live summary ---------- */
+:scope .sy-editor .sy-editor-head {
+  align-items: center;
+  padding: 16px 20px;
+}
+
+:scope .sy-editor-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+:scope .sy-editor-title .mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--sy-brand-bg);
+  border: 1px solid var(--sy-brand-line);
+  color: var(--sy-brand-dark);
+  font-size: 17px;
+  line-height: 1;
+}
+
+:scope .sy-editor-title h3 {
+  font-size: 15px;
+  letter-spacing: -0.15px;
+}
+
+:scope .sy-editor-title .sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--sy-ink-3);
+}
+
+:scope .sy-editor .wy {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* Stepper: four equal cells, number chip + label, no decorative noise. */
+:scope .sy-editor .wy-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 8px;
+  background: #fff;
+  border: 1px solid var(--sy-line);
+  border-radius: var(--sy-r-lg);
+  box-shadow: var(--sy-sh-1);
+  animation: sy-rise 0.26s ease-out both;
+}
+
+:scope .sy-editor .wy-step {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  text-align: left;
+  color: var(--sy-ink-3);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+:scope .sy-editor .wy-step:hover {
+  background: var(--sy-bg);
+  color: var(--sy-ink-2);
+}
+
+:scope .sy-editor .wy-step .n {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1px solid var(--sy-line);
+  background: #fff;
+  color: var(--sy-ink-4);
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+:scope .sy-editor .wy-step .l {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  font-weight: 550;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+:scope .sy-editor .wy-step.done .n {
+  border-color: var(--sy-ok);
+  background: var(--sy-ok);
+  color: #fff;
+}
+
+:scope .sy-editor .wy-step.on {
+  background: var(--sy-brand-bg);
+  color: var(--sy-brand-dark);
+}
+
+:scope .sy-editor .wy-step.on .n {
+  border-color: var(--sy-brand);
+  background: var(--sy-brand);
+  color: #fff;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 12%, transparent);
+}
+
+:scope .sy-editor .wy-step.on .l {
+  font-weight: 650;
+}
+
+/* Body: form column + sticky task summary. */
+:scope .sy-editor .wy-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  align-items: start;
+  min-width: 0;
+}
+
+:scope .sy-editor .wy-main {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* 源 → 目标箭头：映射画布与预检面板仍在使用。 */
+:scope .sy-editor .wy-arrow {
+  margin: 0 5px;
+  color: var(--sy-ink-4);
+  font-weight: 400;
+}
+
+@container hgdb-wb (max-width: 900px) {
+  :scope .sy-editor .wy-steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container hgdb-wb (max-width: 620px) {
+  :scope .sy-editor .sy-editor-head {
+    flex-wrap: wrap;
+  }
+
+  :scope .sy-editor .wy-steps {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- 4 步迁移编辑器新增组件 ---- */
+:scope .sy-editor .sy-editor-head { align-items: center; }
+:scope .sy-editor .sy-editor-title { display: flex; align-items: center; gap: 10px; }
+:scope .sy-editor .sy-editor-title .mark {
+  width: 30px; height: 30px; border-radius: 9px; display: flex; align-items: center;
+  justify-content: center; background: var(--sy-brand-bg); color: var(--sy-brand-dark);
+  font-size: 16px; font-weight: 600;
+}
+:scope .sy-editor .sy-editor-title h3 { margin: 0; font-size: 15px; }
+:scope .sy-editor .notice.warn { background: var(--sy-warn-bg); border-color: #f2dfbc; color: var(--sy-warn); }
+:scope .sy-editor .notice.danger { background: var(--sy-danger-bg); border-color: #f3d1cf; color: var(--sy-danger); }
+:scope .sy-editor .small-muted { font-size: 11.5px; color: var(--sy-ink-3); }
+
+/* 策略 */
+:scope .sy-editor .sy-strategy-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+:scope .sy-editor .sy-strategy-card {
+  display: flex; flex-direction: column; gap: 5px; align-items: flex-start;
+  border: 1px solid var(--sy-line); border-radius: var(--sy-r); padding: 12px 14px;
+  background: #fff; text-align: left; position: relative; transition: all .15s;
+}
+:scope .sy-editor .sy-strategy-card:hover { border-color: var(--sy-brand); }
+:scope .sy-editor .sy-strategy-card.on { border-color: var(--sy-brand); background: var(--sy-brand-bg); }
+:scope .sy-editor .sy-strategy-card .name { font-size: 12.5px; font-weight: 600; color: var(--sy-ink); }
+:scope .sy-editor .sy-strategy-card .note { font-size: 11px; color: var(--sy-ink-3); line-height: 1.5; }
+:scope .sy-editor .sy-strategy-card .chip { position: absolute; top: 8px; right: 8px; }
+:scope .sy-editor .sy-strategy-note {
+  padding: 10px 14px; border-radius: var(--sy-r); background: var(--sy-bg);
+  border: 1px dashed var(--sy-line); font-size: 12px; color: var(--sy-ink-2); line-height: 1.6;
+}
+:scope .sy-editor .sy-runtime-row {
+  display: flex; align-items: flex-end; gap: 12px; margin-top: 14px;
+  padding-top: 12px; border-top: 1px dashed var(--sy-line-2);
+}
+:scope .sy-editor .sy-runtime-row .field { width: 120px; }
+:scope .sy-editor .sy-inline-note { font-size: 11px; color: var(--sy-ink-4); padding-bottom: 8px; }
+
+/* 范围。三张卡片是单选控件，不是普通按钮：它们已被 workspace.css 的
+   `button:not(...)` 通用皮肤排除，因此这里必须自备完整形态（边框/底色/字体/内边距），
+   否则会退回浏览器默认按钮外观。选中态用 2px 蓝边 + 浅蓝底 + 蓝字 + 实心单选点，
+   与未选中拉开明显差距——这条正是本组控件存在的意义。 */
+:scope .sy-editor .sy-range { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-bottom: 14px; }
+:scope .sy-editor .sy-range-card {
+  display: flex; flex-direction: column; gap: 5px; align-items: flex-start;
+  border: 1px solid var(--sy-line); border-radius: var(--sy-r); padding: 11px 13px;
+  background: #fff; color: var(--sy-ink-2); font-size: 12px; text-align: left;
+  cursor: pointer; transition: border-color .12s, background .12s;
+}
+:scope .sy-editor .sy-range-card:hover { border-color: var(--sy-brand-line); }
+:scope .sy-editor .sy-range-card:focus-visible { outline: 2px solid var(--sy-brand-line); outline-offset: 2px; }
+:scope .sy-editor .sy-range-card.on {
+  border: 2px solid var(--sy-brand); background: var(--sy-brand-bg);
+  padding: 10px 12px;
+}
+:scope .sy-editor .sy-range-head { display: flex; align-items: center; gap: 7px; }
+:scope .sy-editor .sy-range-dot {
+  width: 13px; height: 13px; flex: none; border-radius: 50%;
+  border: 1.5px solid #d3cec9; background: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+:scope .sy-editor .sy-range-card.on .sy-range-dot { border-color: var(--sy-brand); }
+:scope .sy-editor .sy-range-card.on .sy-range-dot::after {
+  content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--sy-brand);
+}
+:scope .sy-editor .sy-range-card .name { font-size: 12.5px; font-weight: 600; color: var(--sy-ink); }
+:scope .sy-editor .sy-range-card.on .name { color: var(--sy-brand-dark); }
+:scope .sy-editor .sy-range-card .note { font-size: 11px; color: var(--sy-ink-3); }
+:scope .sy-editor .sy-range-card.on .note { color: var(--sy-ink-2); }
+:scope .sy-editor .sy-browse-bar { display: flex; gap: 12px; align-items: flex-end; margin-bottom: 10px; }
+:scope .sy-editor .sy-browse-bar .field { flex: 1; }
+:scope .sy-editor .sy-actions { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+:scope .sy-editor .sy-expand select[multiple] { min-height: 120px; }
+:scope .sy-editor .sy-check { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--sy-ink-2); }
+:scope .sy-editor .sy-check input { width: auto; }
+/* 已选对象在 04 对象预检中统一列出，03 范围页只保留选择操作。 */
+:scope .sy-editor .sy-advanced { margin-top: 16px; border-top: 1px dashed var(--sy-line); padding-top: 12px; }
+:scope .sy-editor .sy-advanced-toggle {
+  width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+  padding: 10px 12px; border-radius: var(--sy-r); background: var(--sy-bg); text-align: left;
+}
+:scope .sy-editor .sy-advanced-toggle:hover { background: var(--sy-bg-2); }
+
+/* 映射画布 */
+:scope .sy-editor .sy-canvas { display: grid; grid-template-columns: 190px minmax(0, 1fr) 190px; gap: 10px; margin-top: 10px; }
+:scope .sy-editor .sy-canvas-tree { border: 1px solid var(--sy-line); border-radius: var(--sy-r); overflow: hidden; background: #fff; }
+:scope .sy-editor .sy-canvas-h { padding: 8px 10px; font-size: 11.5px; font-weight: 600; background: var(--sy-bg); border-bottom: 1px solid var(--sy-line-2); }
+:scope .sy-editor .sy-canvas-list { max-height: 360px; overflow: auto; padding: 4px; }
+:scope .sy-editor .sy-tree-node { display: flex; flex-direction: column; gap: 2px; width: 100%; text-align: left; padding: 6px 8px; border-radius: 5px; font-size: 11px; }
+:scope .sy-editor .sy-tree-node:hover { background: var(--sy-bg); }
+:scope .sy-editor .sy-tree-node.on { background: var(--sy-brand-bg); color: var(--sy-brand-dark); }
+:scope .sy-editor .sy-canvas-main { border: 1px solid var(--sy-line); border-radius: var(--sy-r); background: #fff; overflow: hidden; }
+:scope .sy-editor .sy-canvas-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 9px 12px; border-bottom: 1px solid var(--sy-line-2); font-size: 12px; }
+:scope .sy-editor .sy-canvas-actions { display: flex; align-items: center; gap: 6px; }
+:scope .sy-editor .sy-map-table { max-height: 400px; overflow: auto; }
+:scope .sy-editor .sy-map-row {
+  display: grid; grid-template-columns: 34px minmax(120px, 1fr) 46px minmax(120px, 1fr) minmax(120px, 1fr) 74px 40px;
+  gap: 6px; align-items: center; padding: 4px 10px; border-bottom: 1px solid var(--sy-line-2); font-size: 11.5px;
+}
+:scope .sy-editor .sy-map-header { position: sticky; top: 0; background: var(--sy-bg); z-index: 1; font-weight: 600; color: var(--sy-ink-2); }
+:scope .sy-editor .sy-map-row input[type="checkbox"] { width: auto; }
+:scope .sy-editor .sy-map-row.is-ignored { opacity: .55; }
+:scope .sy-editor .sy-drag { cursor: grab; }
+:scope .sy-editor .sy-arrow-svg { width: 38px; height: 12px; display: block; }
+
+/* 预检 */
+:scope .sy-editor .sy-precheck-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+:scope .sy-editor .sy-batch { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 10px; }
+:scope .sy-editor .sy-issues { margin-bottom: 6px; }
+:scope .sy-editor .sy-col-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 4px; }
+:scope .sy-editor .sy-col-item { display: flex; align-items: center; gap: 5px; font-size: 11px; padding: 3px 0; }
+
+/* 执行确认弹层 */
+:scope .sy-editor .sy-confirm { position: fixed; inset: 0; background: rgba(22,28,42,.34); display: flex; align-items: center; justify-content: center; z-index: 60; }
+:scope .sy-editor .sy-confirm-card { width: min(460px, 92vw); background: #fff; border-radius: 12px; padding: 20px 22px; box-shadow: var(--sy-sh-3); }
+:scope .sy-editor .sy-confirm-card h4 { margin: 0 0 8px; font-size: 15px; }
+:scope .sy-editor .sy-confirm-card p { font-size: 12.5px; color: var(--sy-ink-2); line-height: 1.7; }
+:scope .sy-editor .sy-confirm-f { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+@container hgdb-wb (max-width: 760px) {
+  :scope .sy-editor .sy-canvas { grid-template-columns: minmax(0, 1fr); }
+  :scope .sy-editor .sy-strategy-grid,
+  :scope .sy-editor .sy-range { grid-template-columns: minmax(0, 1fr); }
+  :scope .sy-editor .sy-identity { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 02 迁移范围 · 目标 Schema：压成一行「写入 Schema + 自动创建开关」。
+   原实现把开关装进与下拉等高的盒子里，整块高度比内容多出一倍留白。 */
+:scope .sy-editor .sy-target-bar {
+  display: flex; align-items: flex-end; gap: 16px; flex-wrap: wrap;
+}
+:scope .sy-editor .sy-target-field {
+  flex: 0 1 300px; min-width: 220px;
+  display: flex; flex-direction: column; gap: 5px;
+}
+:scope .sy-editor .sy-target-field > span { font-size: 11.5px; color: var(--sy-ink-2); }
+:scope .sy-editor .sy-target-field select { height: 34px; }
+/* 锁定态（MySQL 绑定库 / Oracle 用户）是只读结论，不是不可用的控件：
+   浏览器的 disabled 默认把字刷成浅灰，用户恰恰最需要看清这个唯一合法值。 */
+:scope .sy-editor .sy-target-field select:disabled {
+  opacity: 1;
+  color: var(--sy-ink);
+  background: var(--sy-bg-2);
+  border-color: var(--sy-line);
+  cursor: not-allowed;
+  -webkit-text-fill-color: var(--sy-ink);
+}
+
+:scope .sy-editor .sy-target-switch {
+  display: flex; align-items: center; gap: 10px; padding-bottom: 4px;
+}
+:scope .sy-editor .sy-switch {
+  width: 34px; height: 19px; flex: none; padding: 0;
+  border: 0; border-radius: 999px; background: #d7d3cf;
+  display: inline-flex; align-items: center;
+  cursor: pointer; user-select: none;
+  transition: background .15s;
+}
+:scope .sy-editor .sy-switch .sy-switch-knob {
+  width: 15px; height: 15px; border-radius: 50%; background: #fff;
+  transform: translateX(2px); transition: transform .15s;
+}
+:scope .sy-editor .sy-switch.on { background: var(--sy-brand); }
+:scope .sy-editor .sy-switch.on .sy-switch-knob { transform: translateX(17px); }
+:scope .sy-editor .sy-switch.disabled { background: #e7e5e2; cursor: not-allowed; }
+:scope .sy-editor .sy-switch:focus-visible { outline: 2px solid var(--sy-brand-line); outline-offset: 2px; }
+:scope .sy-editor .sy-target-switch-text { display: flex; flex-direction: column; gap: 1px; }
+:scope .sy-editor .sy-target-switch-text b { font-size: 12px; font-weight: 600; color: var(--sy-ink); }
+:scope .sy-editor .sy-target-switch-text small { font-size: 11px; color: var(--sy-ink-4); }
+
+:scope .sy-editor .sy-schema-map { margin-top: 12px; }
+:scope .sy-editor .sy-schema-map-head {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 7px;
+}
+
+/* 执行报告多维筛选 */
+:scope .task-list .report-filters {
+  display: flex; gap: 8px; align-items: center; flex-wrap: nowrap;
+  margin-top: 10px; padding: 8px 10px; border: 1px solid var(--sy-line); border-radius: var(--sy-r); background: var(--sy-bg);
+}
+:scope .task-list .report-filters select,
+:scope .task-list .report-filters input {
+  height: 28px; padding: 0 8px; border: 1px solid var(--sy-line); border-radius: 6px;
+  font-size: 12px; color: var(--sy-ink); background: #fff;
+}
+:scope .task-list .report-filters select { flex: none; }
+:scope .task-list .report-filters input { flex: 1; min-width: 150px; }
+:scope .task-list .report-filters .small-muted { flex: none; white-space: nowrap; }
+
+@container hgdb-wb (max-width: 760px) {
+  :scope .sy-editor .sy-target-field { flex: 1 1 100%; }
+  :scope .task-list .report-filters { flex-wrap: wrap; }
+}
+
+/* ─────────────────────────────────────────────────────────────────────
+   迁移任务列表：多选 + 批量删除 + 单条删除
+   与 rewrite.css 的 rw-batch-bar 同一套视觉语言：var(--brand) 主色系、
+   危险确认态换浅红底，勾选框 14px 与行文字同基线。
+   ───────────────────────────────────────────────────────────────────── */
+:scope .btn.danger-text{color:var(--sy-danger);border-color:#f0cfcc}
+.btn.danger-text:hover{background:var(--sy-danger-bg)}
+
+:scope .sy-batch-bar{
+  display:flex;align-items:center;gap:10px;
+  margin-top:-1px;padding:10px 14px;
+  border:1px solid var(--brand-soft);border-top:0;border-radius:0 0 8px 8px;
+  background:var(--brand-tint);
+  box-shadow:0 6px 14px -10px rgba(15,23,42,.25);
+}
+:scope .sy-batch-bar:has(.btn.danger){
+  border-color:#f5c9c4;background:#fdf3f2;
+}
+:scope .sy-batch-count{font-size:12.5px;color:var(--sy-ink-2)}
+:scope .sy-batch-count strong{
+  color:var(--sy-ink-1);font-weight:600;font-variant-numeric:tabular-nums;
+}
+:scope .task-list table.tbl th > input[type="checkbox"],
+:scope .task-list table.tbl td > input[type="checkbox"]{
+  width:14px;height:14px;margin:0;vertical-align:middle;cursor:pointer;
+  accent-color:var(--sy-brand);
+}
+
+/* =========================================================================
+   高级异构对象映射：左右对象面板 + 中间画布 + 1:1 连线关系
+   ========================================================================= */
+:scope .om { margin-top: 12px; }
+
+:scope .om-stage {
+  display: grid;
+  grid-template-columns: 208px minmax(0, 1fr) 208px;
+  gap: 12px;
+  align-items: stretch;
+}
+
+:scope .om-side {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+  padding: 10px;
+  border: 1px solid var(--sy-line);
+  border-radius: 12px;
+  background: var(--brand-tint);
+}
+
+:scope .om-side-h {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--sy-ink-2);
+}
+
+:scope .om-side select,
+:scope .om-side input {
+  width: 100%;
+  height: 28px;
+  padding: 0 7px;
+  border: 1px solid var(--sy-line);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 11.5px;
+}
+/* 侧栏内的分页器：用 Pager 的 compact 形态（只留 ‹ 1/2 ›），
+   不再靠 CSS 去压共享分页器的 !important 横排规则。 */
+:scope .om-side .v3-pager.compact {
+  margin-top: 0;
+  gap: 4px;
+  align-items: center;
+  justify-content: space-between;
+  overflow: visible;
+}
+:scope .om-side .v3-pager.compact .btn {
+  flex: none;
+  padding: 1px 8px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+:scope .om-side .v3-pager-mini {
+  flex: 1 1 auto;
+  text-align: center;
+  font-size: 10.5px;
+  color: #a49a8f;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 侧栏列表：紧凑行。原来每行「名称 + kind 标签」占满一整行高度、
+   外加独立分页器，190px 宽里能看到的对象太少。现在名称单行省略，
+   kind 收成行尾极小的等宽后缀。
+   注意 .om-object 已被 workspace.css 的通用按钮皮肤排除，这里必须自备
+   完整的 border/padding/background/font，否则会退回浏览器默认按钮外观。 */
+:scope .om-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid #f4f3f1;
+  border-radius: 8px;
+  background: #fff;
+}
+
+:scope .om-object {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 4px 8px;
+  border: 0;
+  border-bottom: 1px solid var(--brand-tint);
+  border-radius: 0;
+  background: transparent;
+  color: var(--sy-ink-2);
+  font-size: 11px;
+  line-height: 1.55;
+  font-family: inherit;
+  text-align: left;
+  cursor: grab;
+}
+:scope .om-object .mono {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* kind 退成 9px 灰字，不再抢名称的注意力。 */
+:scope .om-object .small-muted {
+  flex: none;
+  font-size: 9px;
+  color: #bcb5ae;
+  letter-spacing: 0.02em;
+}
+:scope .om-object:last-child { border-bottom: 0; }
+:scope .om-object:hover { background: var(--brand-tint); color: var(--sy-brand-ink); }
+:scope .om-object:active { cursor: grabbing; }
+
+:scope .om-canvas-wrap { min-width: 0; }
+
+:scope .om-canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background:
+    radial-gradient(circle at 1px 1px, #f0eeeb 1px, transparent 0) 0 0 / 18px 18px,
+    var(--brand-tint);
+  transform-origin: 0 0;
+}
+
+:scope .om-empty {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px;
+  color: #9f958a;
+  font-size: 12px;
+  text-align: center;
+  pointer-events: none;
+}
+
+:scope .om-links {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+:scope .om-node {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 188px;
+  height: 60px;
+  /* 右侧 28px 给 × 按钮，避免表名顶到按钮；上下 5px 保证三行内容（44px）在内框（48px）
+     里居中后仍有留白，不会贴住上下边框。 */
+  padding: 5px 28px 5px 11px;
+  border: 1px solid #e8e5e2;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+}
+
+:scope .om-node.source { border-left: 3px solid var(--brand); }
+:scope .om-node.target { border-left: 3px solid #0f9d76; }
+:scope .om-node.linked { box-shadow: 0 3px 12px color-mix(in srgb, var(--brand) 16%, transparent); }
+:scope .om-node.pending { outline: 2px solid color-mix(in srgb, var(--brand) 35%, transparent); }
+:scope .om-node.dragging { cursor: grabbing; }
+
+:scope .om-node-side {
+  display: inline-block;
+  /* 固定高度的一行：60px 内要装 Source/表名/schema 三行，徽标自己收缩到内容宽度，
+     不再用 margin 撑开间距，避免最后一行贴到内框底边。 */
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: var(--brand-tint);
+  color: var(--brand);
+  font-size: 10px;
+  line-height: 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:scope .om-node.target .om-node-side { background: #e8f7f1; color: #0f9d76; }
+
+:scope .om-node b {
+  display: block;
+  overflow: hidden;
+  color: var(--sy-ink);
+  font-size: 12px;
+  font-weight: 600;
+  /* 显式行高：默认 1.5 倍行高会把三行撑过 60px 内框，导致文字贴边或被裁。 */
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:scope .om-node-schema {
+  display: block;
+  overflow: hidden;
+  color: #aca39a;
+  font-size: 10.5px;
+  line-height: 14px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+:scope .om-node-remove {
+  position: absolute;
+  /* 对齐圆角内缘：10px 圆角 + 4px 留白，不再压到边框上。 */
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #bbb4ac;
+  font-size: 12px;
+  line-height: 1;
+  cursor: pointer;
+}
+:scope .om-node-remove:hover { background: #fbeaea; color: #c0392b; }
+
+:scope .om-port {
+  position: absolute;
+  top: 50%;
+  right: -7px;
+  width: 12px;
+  height: 12px;
+  padding: 0;
+  transform: translateY(-50%);
+  border: 2px solid var(--brand);
+  border-radius: 50%;
+  background: #fff;
+  cursor: crosshair;
+  transition: box-shadow 0.12s ease, transform 0.12s ease;
+}
+:scope .om-port::after {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 50%;
+}
+:scope .om-port:hover { transform: translateY(-50%) scale(1.18); }
+:scope .om-port.on { background: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 18%, transparent); }
+:scope .om-port.active { background: var(--brand); box-shadow: 0 0 0 5px color-mix(in srgb, var(--brand) 22%, transparent); }
+:scope .om-port.in { left: -7px; right: auto; border-color: #0f9d76; cursor: default; }
+:scope .om-port.in.over {
+  border-color: #0b8f6b;
+  background: #0f9d76;
+  box-shadow: 0 0 0 6px rgba(15, 157, 118, 0.22);
+}
+:scope .om-node.link-target { outline: 2px solid rgba(15, 157, 118, 0.55); outline-offset: 3px; }
+
+:scope .om-notice {
+  margin-top: 8px;
+  padding: 7px 10px;
+  border: 1px solid #fde68a;
+  border-radius: 8px;
+  background: #fffbeb;
+  color: #92400e;
+  font-size: 11.5px;
+}
+
+:scope .om-pairs {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--sy-line);
+  border-radius: 10px;
+  background: #fff;
+}
+
+:scope .om-pairs-h {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 4px;
+  color: var(--sy-ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+:scope .om-pair-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  border-bottom: 1px dashed #f4f3f1;
+  font-size: 12px;
+}
+:scope .om-pair-row:last-child { border-bottom: 0; }
+
+:scope .om-pair-check { display: inline-flex; align-items: center; flex-direction: row; }
+:scope .om-pair-check input { width: 14px; height: 14px; margin: 0; accent-color: var(--sy-brand); }
+
+:scope .om-pair-arrow { color: var(--brand); font-weight: 600; }
+
+:scope .om-pair-actions { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+
+:scope .om-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 23, 42, 0.32);
+}
+
+:scope .om-modal-card {
+  width: min(760px, 100%);
+  max-height: 82vh;
+  overflow: auto;
+  padding: 16px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25);
+}
+:scope .om-modal-card.wide { width: min(920px, 100%); }
+/* 增量条件弹窗更宽：右栏要同时放条件和回滚（目标表/目标列/回滚值）。
+   必须写在 @scope 内且作用于 .om-modal-card 本身——外部普通规则
+   （workspace.css 的 .inc-condition-editor）特异性比 @scope 内的
+   `:scope .om-modal-card` 低，改外部宽度实测无效（仍是 760px）。 */
+:scope .om-modal-card.inc-condition-editor {
+  width: min(1180px, calc(100vw - 48px));
+  max-height: 90vh;
+}
+/* 回滚区：与条件同属一个对象组，默认收起，勾选后才展开。
+   （此前的写在 workspace.css，随宽度一起移进 @scope 便于集中维护） */
+
+:scope .om-modal-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+:scope .om-modal-card header > div {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+:scope .om-col-wrap { max-height: 52vh; overflow: auto; border: 1px solid var(--sy-line); border-radius: 9px; }
+
+:scope .om-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 220px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+:scope .om-columns-pane {
+  min-width: 0;
+  border: 1px solid var(--sy-line);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+:scope .om-columns-h {
+  padding: 7px 10px;
+  background: #fbfaf9;
+  color: var(--sy-ink-3);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+:scope .om-columns-list { max-height: 320px; overflow: auto; }
+
+:scope .om-column {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-bottom: 1px solid #f8f7f6;
+  font-size: 11.5px;
+  cursor: grab;
+}
+:scope .om-column:last-child { border-bottom: 0; }
+:scope .om-column.on { background: var(--brand-tint); }
+:scope .om-column.ignored { opacity: 0.5; }
+:scope .om-column input { width: 13px; height: 13px; margin: 0; accent-color: var(--sy-brand); }
+:scope .om-column.target { cursor: default; justify-content: space-between; }
+
+:scope .om-columns-match {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px dashed #e4e1dd;
+  border-radius: 10px;
+  background: var(--brand-tint);
+  font-size: 11.5px;
+}
+:scope .om-columns-match input {
+  height: 30px;
+  padding: 0 8px;
+  border: 1px solid var(--sy-line);
+  border-radius: 7px;
+  font-size: 12px;
+}
+
+:scope .sy-link.danger {
+  border: 0;
+  background: transparent;
+  color: #c0392b;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+/* =========================================================================
+   Schema 多选面板与目标 Schema 下拉
+   ========================================================================= */
+:scope .sy-schema-picker {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--sy-line);
+  border-radius: 11px;
+  background: var(--brand-tint);
+}
+
+:scope .sy-schema-picker { display: flex; flex-direction: column; gap: 9px; }
+:scope .sy-schema-head { display: flex; align-items: center; gap: 8px; }
+:scope .sy-schema-title { font-size: 12.5px; font-weight: 600; color: var(--sy-ink); }
+:scope .sy-count {
+  font-size: 11px; padding: 1px 8px; border-radius: 999px; white-space: nowrap;
+  background: var(--sy-bg-2); color: var(--sy-ink-3);
+}
+:scope .sy-count[data-tone="on"] { background: var(--sy-brand-bg); color: var(--sy-brand-dark); }
+:scope .sy-schema-tools { display: flex; align-items: center; gap: 8px; }
+:scope .sy-schema-hint { font-size: 11px; color: var(--sy-warn); }
+
+:scope .sy-schema-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  max-height: 190px;
+  overflow: auto;
+}
+
+/* Schema chip 同样是选择控件：已被全局按钮皮肤排除，须自带完整形态。
+   选中态用勾选框而非纯底色，避免只靠颜色区分（也更接近"已勾选"的心智）。 */
+:scope .sy-schema-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border: 1px solid #e8e5e2;
+  border-radius: 7px;
+  background: #fff;
+  color: var(--sy-ink-2);
+  font-size: 11.5px;
+  line-height: 18px;
+  cursor: pointer;
+  transition: border-color 0.12s, background 0.12s, color 0.12s;
+}
+:scope .sy-schema-chip:hover { border-color: var(--sy-brand-line); color: var(--sy-brand-ink); }
+:scope .sy-schema-mark {
+  width: 12px; height: 12px; flex: none;
+  border: 1px solid #d3cec9; border-radius: 3px; background: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+:scope .sy-schema-chip.on {
+  border-color: var(--sy-brand);
+  background: var(--sy-brand-bg);
+  color: var(--sy-brand-dark);
+  font-weight: 600;
+}
+:scope .sy-schema-chip.on .sy-schema-mark { border-color: var(--sy-brand); background: var(--sy-brand); }
+:scope .sy-schema-chip.on .sy-schema-mark::after {
+  content: "✓"; color: #fff; font-size: 9px; line-height: 1;
+}
+
+:scope .sy-db-scope { display: flex; flex-direction: column; gap: 11px; }
+:scope .sy-db-scope-head { display: flex; align-items: center; gap: 8px; }
+:scope .sy-db-scope-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--sy-brand); flex: none;
+}
+:scope .sy-db-metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+:scope .sy-db-metric {
+  padding: 9px 12px; border-radius: 8px;
+  background: var(--sy-bg-2);
+  display: flex; flex-direction: column; gap: 1px;
+}
+:scope .sy-db-metric span { font-size: 11px; color: var(--sy-ink-3); }
+:scope .sy-db-metric b {
+  font-size: 18px; font-weight: 600; color: var(--sy-ink);
+  font-variant-numeric: tabular-nums;
+}
+:scope .sy-db-warn {
+  padding: 8px 11px; border-radius: 8px; font-size: 11.5px; line-height: 1.6;
+  border: 1px solid #f0d9ae; background: #fdf4e5; color: #7a5210;
+}
+
+:scope .sy-target-field select {
+  height: 34px;
+  border: 1px solid var(--sy-line);
+  border-radius: 8px;
+  background: #fff;
+  font-size: 12.5px;
+}
+
+:scope .om-column-target {
+  width: 104px;
+  height: 24px;
+  margin-left: auto;
+  padding: 0 6px;
+  border: 1px solid var(--sy-line);
+  border-radius: 6px;
+  background: #fff;
+  font-size: 11px;
+}
+
+/* 节点选中态与配对标记 */
+:scope .om-node.picked {
+  border-color: var(--brand);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 16%, transparent);
+}
+:scope .om-node-dot {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  width: 7px;
+  height: 7px;
+  margin-top: -3.5px;
+  border-radius: 50%;
+  background: var(--brand);
+}
+
+/* 右侧抽屉：详情 / 双联字段匹配 */
+:scope .om-drawer-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background: rgba(15, 23, 42, 0.28);
+  animation: om-fade 0.16s ease-out;
+}
+:scope .om-drawer {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  width: min(760px, 92vw);
+  background: #fff;
+  box-shadow: -18px 0 48px rgba(15, 23, 42, 0.2);
+  animation: om-slide 0.18s ease-out;
+}
+@keyframes om-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes om-slide { from { transform: translateX(28px); opacity: 0.6; } to { transform: none; opacity: 1; } }
+:scope .om-drawer-h {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--sy-line);
+}
+:scope .om-drawer-h > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+:scope .om-drawer-h b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:scope .om-drawer-body { flex: 1; overflow: auto; padding: 14px 18px 20px; }
+:scope .om-detail-meta {
+  display: flex;
+  gap: 18px;
+  margin-bottom: 10px;
+  color: var(--sy-ink-3);
+  font-size: 11.5px;
+}
+:scope .om-drawer-tip {
+  margin-bottom: 10px;
+  padding: 7px 10px;
+  border: 1px solid var(--brand-soft);
+  border-radius: 8px;
+  background: var(--brand-tint);
+  color: var(--sy-ink-3);
+  font-size: 11px;
+}
+:scope .om-column.matched { background: #f4fbf7; }
+:scope .om-col-map { margin-left: auto; color: #0f9d76; font-size: 10.5px; }
+
+/* Sync evidence: scoped after common form rules. */
+:scope .sy-demo .v3-toolbar{display:flex;flex-flow:row wrap;align-items:center;gap:8px;margin:10px 0}
+:scope .sy-demo .v3-toolbar input:not([type=checkbox]),:scope .sy-demo .v3-toolbar select{width:auto;max-width:300px;flex:0 1 240px}
+/* 分页统一靠右下：整行右对齐形成一个操作组，而不是「总数在左、翻页在右」被拉开一整条。
+   仍保持单行不换行（强制规则）：nowrap + flex:none，窄屏时整行横向滚动。 */
+:scope .sy-demo .v3-pager{display:flex;flex-wrap:nowrap;white-space:nowrap;align-items:center;justify-content:flex-end;gap:12px;overflow:auto;margin-top:10px}
+:scope .sy-demo .v3-pager > span{flex:none}
+:scope .sy-demo .v3-pager .btn{flex:none}
+:scope .sy-demo .v3-pager label.pagesize-inline{display:inline-flex!important;flex-direction:row!important;align-items:center!important;white-space:nowrap!important;flex:none!important;gap:5px!important;margin:0!important}
+:scope .sy-demo .v3-pager label.pagesize-inline select{width:68px!important;min-width:68px!important;margin:0!important}
+:scope .sy-demo .v3-table td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 报告抽屉不能继承任务列表的操作列宽度，否则前面的对象列会被压成几个像素。 */
+:scope .sy-demo .v3-object-scroll{max-width:100%;overflow:auto}
+:scope .sy-demo .v3-object-scroll .v3-object-table th,
+:scope .sy-demo .v3-object-scroll .v3-object-table td{width:auto;max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;height:42px}
+:scope .sy-demo .v3-object-scroll .v3-object-table th:last-child,
+:scope .sy-demo .v3-object-scroll .v3-object-table td:last-child{position:sticky;right:0;z-index:1;background:#fff;box-shadow:-1px 0 #edebe8}
+:scope .sy-demo .v3-pair-columns>section{min-width:0}
+:scope .v3-overlay{position:fixed;inset:0;margin:0;padding:0;border:0;width:100vw;height:100vh;max-width:none;max-height:none;background:transparent;color:var(--sy-ink,#3e3832);overflow:hidden}
+:scope .v3-overlay::backdrop{background:transparent}
+:scope .v3-overlay>.v3-mask{position:absolute;inset:0;width:100%;height:100%}
+:scope .v3-overlay .v3-modal{max-height:92vh;display:flex;flex-direction:column}
+:scope .v3-overlay .v3-modal>.v3-body{min-height:0;overflow:auto}
+:scope .v3-overlay .v3-drawer{display:flex;flex-direction:column}
+:scope .v3-overlay .v3-drawer>.v3-body{min-height:0;overflow:auto}
+
+/**
+ * 执行详情 / CDC 详情的对象列表按视口高度自适应。
+ *
+ * <p>原状态：抽屉里整段 body 一起滚动，表格自身不限高。于是 88 个对象时
+ * 一屏只露出 10 行、下方大片空白（分页器停在半空），而窗口变矮时表头和
+ * 分页器都会被滚出视野——用户既看不到列名也点不到翻页。
+ *
+ * <p>改成 flex 纵向布局：指标区固定、表格区吃掉剩余高度并自己滚动，
+ * 分页器始终贴底可见。用 min-height:0 让内部滚动真正生效（flex 子项默认
+ * min-height:auto 会撑破父容器）。
+ */
+:scope .v3-overlay .v3-drawer>.v3-body{
+  display:flex;flex-direction:column;gap:12px;
+  min-height:0;overflow:hidden;
+}
+:scope .v3-overlay .v3-drawer>.v3-body>.v3-toolbar,
+:scope .v3-overlay .v3-drawer>.v3-body>.grid2,
+:scope .v3-overlay .v3-drawer>.v3-body>.grid3,
+:scope .v3-overlay .v3-drawer>.v3-body>.v3-metrics-row,
+:scope .v3-overlay .v3-drawer>.v3-body>.v3-failures,
+:scope .v3-overlay .v3-drawer>.v3-body>.notice{flex:0 0 auto}
+/*
+ * CDC 面板内部三区分层：.cdc-pinned 固定常驻，.cdc-scroll 独占滚动。
+ *
+ * <p>动机：面板内容（头部 + 阶段 + 指标 + 检查点 + 图表/控制台/位点）远高于抽屉可视区。
+ * 整块滚动时，用户在看图表时看不到「当前阶段」「延迟多少」，而这两组信息必须
+ * 对照着读才有意义（延迟高不高，要看处在快照期还是持续同步期）。
+ *
+ * <p>做法：面板自身变成纵向 flex 容器，高度撑满抽屉剩余空间；
+ * .cdc-pinned 用 flex:0 0 auto 钉住，.cdc-scroll 用 flex:1 1 auto + min-height:0
+ * 吃掉剩余高度并在内部滚动。min-height:0 不可省——flex 子项默认 min-height:auto，
+ * 会让内部滚动失效、内容再次把父级撑破。
+ */
+:scope .v3-overlay .v3-drawer>.v3-body>.cdc-runtime{
+  flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden;
+}
+:scope .v3-overlay .v3-drawer>.v3-body>.cdc-runtime>.cdc-pinned{flex:0 0 auto}
+:scope .v3-overlay .v3-drawer>.v3-body>.cdc-runtime>.cdc-scroll{
+  flex:1 1 auto;min-height:0;overflow:auto;
+}
+/* 表格区：唯一可滚动的部分，撑满剩余高度。 */
+:scope .v3-overlay .v3-drawer .tblwrap{
+  flex:1 1 auto;min-height:180px;overflow:auto;
+  border:1px solid var(--sy-line,#edebe8);border-radius:8px;
+}
+/* 分页器贴在表格下沿，不参与滚动，窗口再矮也能翻页。 */
+:scope .v3-overlay .v3-drawer .tblwrap + *{flex:0 0 auto}
+
+/* V3 object graph and schema comparison */
+:scope .om-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 0 12px;color:#3d3732}
+:scope .om-toolbar>div{display:flex;align-items:center;gap:10px;min-width:0}
+:scope .om-priority{font-size:11px;padding:3px 8px;border:1px solid var(--brand-soft);border-radius:5px;background:var(--brand-tint);color:var(--brand);white-space:nowrap}
+/* 三栏共用一条高度：画布与两侧树始终等高。
+   做法是让 .om-stage 自身有确定高度（视口派生 + 上下限），三栏都 stretch，
+   内部各滚动；而不是各自写 max-height 然后靠运气对齐——
+   原实现侧栏 380px、画布 380~530px，视觉上必然错位。 */
+:scope .om-stage{
+  grid-template-columns:190px minmax(0,1fr) 190px;
+  gap:10px;
+  align-items:stretch;
+  height:clamp(340px, calc(100vh - 430px), 620px);
+}
+:scope .om-side{
+  background:var(--brand-tint);
+  border-radius:9px;
+  min-height:0;
+  overflow:hidden;
+}
+:scope .om-side-h{display:flex;align-items:center;gap:6px;color:#3e3933;font-size:11.5px}
+:scope .om-side-h small{margin-left:auto;font-size:9px;color:#a1978d}
+:scope .om-db-icon{display:inline-grid;place-items:center;width:18px;height:18px;border-radius:4px;background:var(--brand-tint);color:var(--brand);font-size:10px;font-weight:700}
+:scope .om-db-icon.sink{background:#e6f5ef;color:#178666}
+:scope .om-canvas-col{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0}
+:scope .om-canvas-wrap{flex:1 1 auto;min-height:0;overflow:auto;border:1px solid #e8e5e2;border-radius:9px;position:relative;background:var(--brand-tint)}
+:scope .om-canvas-scaler{position:relative;min-width:100%;min-height:100%}
+:scope .om-canvas{
+  position:absolute;top:0;left:0;border:0;border-radius:0;
+  background:radial-gradient(circle at 1px 1px,#e7e5e2 1px,transparent 0) 0 0/16px 16px,var(--brand-tint);
+  transform-origin:0 0;overflow:hidden;
+}
+:scope .om-zoom{display:inline-flex;align-items:center;gap:0;border:1px solid #e8e5e2;border-radius:6px;background:#fff;overflow:hidden}
+:scope .om-zoom button{
+  width:24px;height:24px;padding:0;border:0;background:transparent;
+  color:#61584f;font-size:13px;line-height:1;cursor:pointer;
+}
+:scope .om-zoom button:hover:not(:disabled){background:var(--brand-tint);color:var(--brand)}
+:scope .om-zoom button:disabled{color:#d3cec9;cursor:not-allowed}
+:scope .om-zoom .om-zoom-value{width:46px;border-left:1px solid #f5f3f1;border-right:1px solid #f5f3f1;font-size:11px;font-variant-numeric:tabular-nums}
+:scope .om-node{border-radius:7px;box-shadow:0 2px 5px #16243b0a}
+:scope .om-node.picked{outline:2px solid var(--brand-line);outline-offset:3px}
+:scope .om-node-side{font-size:9px;padding:1px 5px}
+:scope .om-link{color:var(--brand);pointer-events:stroke;cursor:pointer}
+:scope .om-link path{stroke:currentColor;stroke-width:1.8}
+:scope .om-link circle{fill:#fff;stroke:currentColor;stroke-width:1.5}
+:scope .om-link.drafting{color:var(--brand);pointer-events:none}
+:scope .om-link.drafting path{stroke-dasharray:5 4;stroke-width:1.8}
+:scope .om-pairs-h{background:var(--brand-tint)}
+:scope .om-pair-row{gap:10px;flex-wrap:nowrap;overflow:auto}
+:scope .om-pair-row>.mono{max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v3-mapping-modal{width:min(1440px,96vw)}
+.v3-mapping-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;color:#968b7f;font-size:12px}
+.v3-mapping-toolbar>div{display:flex;gap:8px}
+.v3-mapping-count{padding:4px 9px;background:var(--brand-tint);color:var(--brand);border-radius:5px;white-space:nowrap}
+.v3-mapping-count.muted{background:#f6f5f3;color:#9e9388}
+.v3-pair-columns{gap:18px}
+.v3-pair-columns>section{min-width:0}
+.v3-pair-columns h4{display:flex;align-items:center;gap:7px;font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.v3-endpoint-chip{font-size:9px;letter-spacing:.5px;color:#93877b;background:var(--brand-tint);padding:4px 6px;border-radius:4px}
+.v3-endpoint-chip.sink{color:#258671;background:#e9f6f0}
+.v3-field-table-wrap{margin-top:10px;overflow:auto;max-height:440px;border:1px solid #ece9e6;border-radius:8px;background:white}
+.v3-field-table{width:100%;min-width:584px;table-layout:fixed;border-collapse:collapse;font-size:12px;color:#4d463f}
+.v3-field-table th{height:38px;background:var(--brand-tint);font-size:11px;font-weight:500;color:#887c6f;text-align:left;position:sticky;top:0;z-index:1}
+.v3-field-table td{height:43px;border-top:1px solid #f3f1ef}
+.v3-field-table th,.v3-field-table td{padding:0 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v3-field-table input[type=checkbox]{width:14px;height:14px;margin:0;accent-color:var(--brand)}
+.v3-field-row{cursor:grab}
+.v3-field-row:hover{background:var(--brand-tint)}
+.v3-field-row.selected{background:var(--brand-tint);box-shadow:inset 3px 0 var(--brand)}
+.v3-field-row.excluded{opacity:.48;background:#fafafa}
+.v3-field-row.matched{background:var(--brand-tint)}
+.v3-field-name{max-width:100%;display:inline-flex;align-items:center;gap:5px;border:0;background:none;color:#48413a;padding:0;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.v3-drag-grip{color:#bbb4ac;font-size:17px}
+.v3-type-tag{display:inline-block;padding:3px 5px;border:1px solid var(--brand-soft);border-radius:4px;background:#f1f8fb;color:#3c7285;font-size:10px;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.v3-key-tag{color:#b28a3c;background:#fff6df;font-size:9px;border-radius:3px;padding:2px 4px}
+.v3-field-match{color:#92867a;font-size:11px}
+@media(max-width:1024px){:scope .om-stage{grid-template-columns:160px minmax(0,1fr) 160px}:scope .om-toolbar .small-muted{display:none}.v3-mapping-modal{width:98vw}.v3-pair-columns{gap:10px}.v3-mapping-toolbar{font-size:11px}}
+
+.sy-demo .v3-field-table .v3-field-name{border:0!important;box-shadow:none!important;background:transparent!important;padding:0!important;min-height:0!important;height:auto!important;border-radius:0!important;color:#48413a;font-weight:500;text-align:left}.sy-demo .v3-field-table .v3-field-name:hover{color:var(--brand)!important}.sy-demo .v3-field-table th:first-child,.sy-demo .v3-field-table td:first-child{padding:0 6px}

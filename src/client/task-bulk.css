@@ -1,0 +1,267 @@
+/* ── Bulk selection on the migration task table ──────────────────────────────
+   Added alongside the table so the list can be multi-selected and deleted.
+
+   Two rules keep this honest: the checkbox column is narrow enough not to push
+   the task name out of view, and a row that cannot be deleted (running, legacy,
+   unresolved reconciliation) shows a disabled checkbox rather than being hidden
+   — the operator needs to see that the row exists and why it cannot go. */
+:scope .v3-table th.col-check,
+:scope .v3-table td.col-check {
+  width: 34px;
+  padding-left: 12px;
+  padding-right: 2px;
+  text-align: center;
+}
+
+/* The task table is `table-layout: fixed` with percentage widths keyed to
+   nth-child, so inserting the selection column shifted every following width by
+   one. Re-declare the widths against their new positions here rather than
+   editing the original block, which also serves the other tables that reuse
+   `.v3-table`. The percentages are the original ones unchanged. */
+:scope .v3-task-list .v3-table th:nth-child(1),
+:scope .v3-task-list .v3-table td:nth-child(1) {
+  width: 34px;
+}
+
+:scope .v3-task-list .v3-table th:nth-child(2),
+:scope .v3-task-list .v3-table td:nth-child(2) {
+  width: 22%;
+}
+
+:scope .v3-task-list .v3-table th:nth-child(3),
+:scope .v3-task-list .v3-table td:nth-child(3) {
+  width: 9%;
+}
+
+:scope .v3-task-list .v3-table th:nth-child(4),
+:scope .v3-task-list .v3-table td:nth-child(4) {
+  width: 15%;
+}
+
+:scope .v3-task-list .v3-table th:nth-child(5),
+:scope .v3-task-list .v3-table td:nth-child(5) {
+  width: 9%;
+}
+
+:scope .v3-task-list .v3-table th:nth-child(6),
+:scope .v3-task-list .v3-table td:nth-child(6) {
+  width: 15%;
+}
+
+:scope .v3-task-list .v3-table th:nth-child(7),
+:scope .v3-task-list .v3-table td:nth-child(7) {
+  width: 10%;
+}
+
+:scope .v3-task-list .v3-table th:nth-child(8),
+:scope .v3-task-list .v3-table td:nth-child(8) {
+  width: 14%;
+}
+
+:scope .v3-task-list .v3-table th:nth-child(9),
+:scope .v3-task-list .v3-table td:nth-child(9) {
+  width: 6%;
+}
+
+/* ── vertical budget ────────────────────────────────────────────────────────
+   The goal is seven visible rows on a small screen. Everything above the first
+   row competes for that budget: the summary card, the tab row, the filter row
+   and the table header. These rules trim the filter controls and the row height
+   so the table itself takes the space back. */
+:scope .sy-demo .v3-toolbar {
+  gap: 6px;
+  margin: 8px 0;
+}
+
+/* Filters are secondary to the data: cap their height and width so they occupy
+   one compact row instead of a 34px-tall band of their own. */
+:scope .sy-demo .v3-toolbar input:not([type="checkbox"]),
+:scope .sy-demo .v3-toolbar select {
+  height: 28px;
+  min-height: 0;
+  padding: 3px 8px;
+  font-size: 12px;
+  border-radius: 8px;
+  max-width: 220px;
+  flex: 0 1 190px;
+}
+
+:scope .sy-demo .v3-toolbar .hint {
+  font-size: 10.5px;
+}
+
+/* Denser rows: the table is the point of the page, so its cells give up
+   padding before anything else does. */
+:scope .sy-demo .v3-table th,
+:scope .sy-demo .v3-table td {
+  padding-top: 6px;
+  padding-bottom: 6px;
+}
+
+:scope .sy-demo .v3-table th {
+  font-size: 11px;
+  line-height: 1.3;
+}
+
+:scope .sy-demo .v3-table td {
+  font-size: 12px;
+  line-height: 1.4;
+  /* One line per cell. The measured row height was 47px because the
+     "source → target" and timestamp cells wrapped onto two lines; keeping them
+     on one line with ellipsis is what makes nine rows fit instead of five. The
+     full text stays reachable through the cell's `title`. */
+  white-space: nowrap;
+}
+
+/* "source → target" needs the widest value: abbreviate the arrow spacing so the
+   pair fits without wrapping on a narrow column. */
+:scope .sy-demo .v3-table td:nth-child(4) {
+  letter-spacing: -0.01em;
+}
+
+/* Timestamps: keep the date, drop the seconds, so the column stays one line at
+   its 14% width. */
+:scope .sy-demo .v3-table td:nth-child(8) {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The tab row is a fixed-height page header. Tightening its padding and the
+   margins either side of it recovers roughly 20px — about one more visible row
+   — without making the tabs look cramped, because the underline still sits on
+   the same border. */
+:scope .sy-demo .views-row {
+  margin: 8px 0;
+  padding: 0 16px;
+}
+
+:scope .sy-demo .views button {
+  padding: 7px 12px;
+  font-size: 12px;
+  line-height: 17px;
+}
+
+/* The list is the flexible element in this column; give it the freed space and
+   keep a lower min-height so it can actually shrink on a short window instead of
+   overflowing past the viewport. */
+:scope .sy-demo .v3-task-list {
+  min-height: 0;
+}
+
+:scope .v3-table td.col-check input,
+:scope .v3-table th.col-check input {
+  width: 13px;
+  height: 13px;
+  margin: 0;
+  cursor: pointer;
+  accent-color: var(--brand);
+}
+
+:scope .v3-table td.col-check input:disabled {
+  cursor: not-allowed;
+  opacity: 0.4;
+}
+
+/* A selected row is tinted, not outlined: an outline competes with the table
+   grid, while a wash reads as "this one is included". */
+:scope .v3-table tbody tr.is-selected > td {
+  background: color-mix(in srgb, var(--brand) 5.5%, transparent);
+}
+
+:scope .v3-table tbody tr.is-selected:hover > td {
+  background: color-mix(in srgb, var(--brand) 8.5%, transparent);
+}
+
+/* The bulk bar appears only while something is selected, so it must not
+   reserve space when hidden. It sits above the table, aligned right, so the
+   count reads next to the filters that produced the current page. */
+:scope .v3-bulk {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin: 0 0 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--brand) 7%, transparent);
+}
+
+:scope .v3-bulk-count {
+  margin-right: auto;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--brand);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Flat buttons match the surrounding toolbar rather than the older raised
+   `.btn` default, which is heavier than the rest of this page. */
+:scope .v3-bulk .btn.sy-flat-btn {
+  padding: 4px 10px;
+  font-size: 11.5px;
+}
+
+:scope .v3-bulk .btn.danger.sy-flat-btn {
+  color: #d70015;
+  border-color: rgba(255, 59, 48, 0.32);
+  background: rgba(255, 59, 48, 0.06);
+}
+
+:scope .v3-bulk .btn.danger.sy-flat-btn:hover:not(:disabled) {
+  background: rgba(255, 59, 48, 0.12);
+}
+
+@container hgdb-wb (max-width: 720px) {
+  :scope .v3-bulk {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  :scope .v3-bulk-count {
+    width: 100%;
+    margin-right: 0;
+  }
+}
+
+/* ── small screen: scroll the table sideways instead of wrapping rows ───────
+   Measured at 700px wide: rows became 63px because nine columns were squeezed
+   into the pane and every text cell wrapped to two or three lines, leaving room
+   for one row. A fixed minimum width plus horizontal scrolling keeps every row
+   at its single-line height, which is what makes seven rows fit. The alternative
+   — hiding columns — was rejected: the operator would lose the status and source
+   columns exactly when diagnosing a failure. */
+@container hgdb-wb (max-width: 900px) {
+  :scope .sy-demo .tblwrap {
+    overflow-x: auto;
+    overflow-y: visible;
+    /* A thin scrollbar keeps the row body compact instead of reserving a band
+       for the classic scrollbar. */
+    scrollbar-width: thin;
+  }
+
+  :scope .sy-demo .v3-task-list .v3-table {
+    /* Wide enough for one line per cell at the densest font size. */
+    min-width: 860px;
+  }
+
+  /* Headers keep one line while scrolling: a wrapped header ("修订 / 执行次
+     数") made the header row taller than a body row, which cost a row's worth of
+     space on every narrow screen. */
+  :scope .sy-demo .v3-task-list .v3-table th {
+    white-space: nowrap;
+    word-break: normal;
+  }
+
+  /* The selection column stays pinned left so the operator can keep selecting
+     while scrolled to the right-hand columns. */
+  :scope .sy-demo .v3-task-list .v3-table th.col-check,
+  :scope .sy-demo .v3-task-list .v3-table td.col-check {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    background: #fff;
+  }
+
+  :scope .sy-demo .v3-task-list .v3-table tbody tr.is-selected > td.col-check {
+    background: var(--brand-tint);
+  }
+}

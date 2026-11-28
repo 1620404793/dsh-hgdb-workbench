@@ -1,0 +1,22 @@
+# Marketplace installs have no dev checkout to inherit HGDB_* from, so every
+# required path falls back to a per-user location. javaBin is deliberately left
+# empty: the runtime is then resolved from the locked JDK contract, which keeps
+# a downloaded plugin and a local checkout on the same Corretto build.
+#
+# `process.getBuiltinModule` rather than `require`: the loader evaluates `!!js`
+# expressions in an ESM context, where `require` is undefined. Using it here made
+# this row fail with "require is not defined", which in turn meant `hgdbGateway`
+# was never published and every preset's tool row waited for it forever — the
+# presets looked registered while offering no capability at all.
+- insert:
+    - id: hgdb-workspace
+      name: dsh-hgdb-workbench
+      config:
+        javaBin: !!js process.env.HGDB_JAVA_BIN || ""
+        jarPath: !!js process.env.HGDB_JAR_PATH || ""
+        jarSha256: !!js process.env.HGDB_JAR_SHA256 || ""
+        seatunnelHome: !!js process.env.HGDB_SEATUNNEL_HOME || ""
+        dataDir: !!js process.env.HGDB_DATA_DIR || process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:os').homedir(), '.hgdb', 'data')
+        jdkCacheDir: !!js process.env.HGDB_JDK_CACHE || process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:os').homedir(), '.hgdb', 'jdk')
+        checkoutDir: !!js process.env.HGDB_CHECKOUT_DIR || ""
+        startupTimeoutMs: 60000

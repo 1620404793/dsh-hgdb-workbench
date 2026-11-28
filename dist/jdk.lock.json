@@ -1,0 +1,55 @@
+{
+  "vendor": "Amazon Corretto",
+  "version": "17.0.21.1.2",
+  "implementorVersion": "Corretto-17.0.21.1.2",
+  "javaMajor": 17,
+  "baseUrl": "https://corretto.aws/downloads/resources/17.0.21.1.2/",
+  "platforms": {
+    "darwin-arm64": {
+      "file": "amazon-corretto-17.0.21.1.2-macosx-aarch64.tar.gz",
+      "bytes": 187040300,
+      "sha256": "111f743800958e4b013f46a53c7f86dd43a0815a0ca8407a52ed699d2d855b60",
+      "archive": "tar.gz",
+      "homePrefix": "amazon-corretto-17.jdk/Contents/Home",
+      "javaRelativePath": "bin/java"
+    },
+    "darwin-x64": {
+      "file": "amazon-corretto-17.0.21.1.2-macosx-x64.tar.gz",
+      "bytes": 189054887,
+      "sha256": "015521f588ea39cb595a05b8b40ae7151ee6b68ea56813f3011924e2e21cfcb0",
+      "archive": "tar.gz",
+      "homePrefix": "amazon-corretto-17.jdk/Contents/Home",
+      "javaRelativePath": "bin/java"
+    },
+    "linux-arm64": {
+      "file": "amazon-corretto-17.0.21.1.2-linux-aarch64.tar.gz",
+      "bytes": 193292130,
+      "sha256": "f58bea1d8fca5788081a438e46997af0fe62491ef29b6ba4d9258cbfe8eeb5bb",
+      "archive": "tar.gz",
+      "homePrefix": "amazon-corretto-17.0.21.1.2-linux-aarch64",
+      "javaRelativePath": "bin/java"
+    },
+    "linux-x64": {
+      "file": "amazon-corretto-17.0.21.1.2-linux-x64.tar.gz",
+      "bytes": 194740423,
+      "sha256": "d8a350b5988f58e6186ddc1db584af170e9d56862816d4a578e9570d85307e2c",
+      "archive": "tar.gz",
+      "homePrefix": "amazon-corretto-17.0.21.1.2-linux-x64",
+      "javaRelativePath": "bin/java"
+    },
+    "win32-x64": {
+      "file": "amazon-corretto-17.0.21.1.2-windows-x64-jdk.zip",
+      "bytes": 188398640,
+      "sha256": "2c8f079d861a42574718085186dccd0a15376dd6922f6abd395b4be436d780c2",
+      "archive": "zip",
+      "homePrefix": "jdk17.0.21_1",
+      "javaRelativePath": "bin/java.exe"
+    }
+  },
+  "license": "GPLv2 with Classpath Exception",
+  "runtimePolicy": "Platform and SeaTunnel Zeta share one JDK 17 installation, with separate JVM processes.",
+  "verification": {
+    "darwin-arm64": "NATIVE_LOCAL_SMOKE_PASSED",
+    "otherPlatforms": "ARCHIVE_HASHED_RUNTIME_UNVERIFIED"
+  }
+}

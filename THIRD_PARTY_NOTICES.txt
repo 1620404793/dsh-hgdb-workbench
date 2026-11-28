@@ -1,0 +1,5 @@
+HGDB Workbench distribution
+Application: UNLICENSED; see package.json.
+Third-party Java notices remain embedded in the service JAR.
+Amazon Corretto retains its vendor licenses and notices.
+Client third-party notices remain in dist/.
