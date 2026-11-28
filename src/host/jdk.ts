@@ -113,7 +113,7 @@ async function readRelease(home: string): Promise<string | undefined> {
   try {
     const text = await readFile(join(home, "release"), "utf8");
     const match = /^IMPLEMENTOR_VERSION="([^"]+)"/mu.exec(text);
-    return match?.[1];
+    return match?.[1] ?? /^JAVA_VERSION="([^"]+)"/mu.exec(text)?.[1];
   } catch {
     return undefined;
   }
@@ -250,6 +250,10 @@ export async function resolveJdk(options: {
 export async function probeSystemJdk(
   contract: JdkContract,
 ): Promise<ResolvedJdk | undefined> {
+  if (process.env.JAVA_HOME) {
+    const configured = await inspectHome(process.env.JAVA_HOME, contract, "SYSTEM");
+    if (configured) return configured;
+  }
   try {
     const { stdout, stderr } = await run(
       "java",

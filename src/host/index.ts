@@ -78,6 +78,7 @@ interface RuntimeReport {
   /** Set when no runtime exists yet and provisioning is required. */
   provisionRequired: boolean;
   provisioning: boolean;
+  serviceBundled?: boolean;
   progress?: string;
 }
 
@@ -93,14 +94,22 @@ export async function apply(
   ctx: Context,
   config: LauncherConfig & { jdkCacheDir?: string; checkoutDir?: string },
 ): Promise<void> {
+  const platform = platformKey();
+  const linuxGlibc = process.platform !== "linux" || Boolean(
+    (process.report.getReport() as { header?: { glibcVersionRuntime?: string } }).header?.glibcVersionRuntime);
+  let serviceBundled = false;
   // Platform packages contain the service, sync engine and one native JDK.
   const bundledRoot = fileURLToPath(new URL("../runtime/", import.meta.url));
   try {
     const manifest = JSON.parse(
       await readFile(join(bundledRoot, "manifest.json"), "utf8"),
     );
-    if (manifest.platform !== `${process.platform}-${process.arch}`)
+    const matches = manifest.platform
+      ? manifest.platform === `${process.platform}-${process.arch}`
+      : Array.isArray(manifest.platforms) && manifest.platforms.includes(platform) && linuxGlibc;
+    if (!matches)
       throw new Error("插件发行包与当前操作系统或 CPU 架构不匹配");
+    serviceBundled = true;
     config = {
       ...config,
       jarPath: config.jarPath || join(bundledRoot, "hgdb-service.jar"),
@@ -114,14 +123,11 @@ export async function apply(
     if ((error as NodeJS.ErrnoException).code !== "ENOENT") throw error;
   }
   const contract = await loadContract();
-  const platform = platformKey();
   const runtimeLock = await loadRuntimeLock();
   const managed = !config.jarPath && Boolean(runtimeLock);
   const runtimeRoot = join(config.dataDir, "..", "runtime-cache");
   const paths = managed && runtimeLock ? await resolveRuntime(runtimeRoot, runtimeLock) : undefined;
   if (paths) config = { ...config, ...paths };
-  const linuxGlibc = process.platform !== "linux" || Boolean(
-    (process.report.getReport() as { header?: { glibcVersionRuntime?: string } }).header?.glibcVersionRuntime);
   const supported = Boolean(platform && contract.platforms[platform] &&
     (!managed || (linuxGlibc && runtimeLock?.platforms.includes(platform))));
   const cacheDir = config.jdkCacheDir ?? `${config.dataDir}/../jdk-cache`;
@@ -155,6 +161,7 @@ export async function apply(
         supported,
       },
       provisioning,
+      serviceBundled,
       progress,
     };
   }

@@ -601,7 +601,7 @@ async function readRelease(home) {
   try {
     const text = await readFile3(join3(home, "release"), "utf8");
     const match = /^IMPLEMENTOR_VERSION="([^"]+)"/mu.exec(text);
-    return match?.[1];
+    return match?.[1] ?? /^JAVA_VERSION="([^"]+)"/mu.exec(text)?.[1];
   } catch {
     return void 0;
   }
@@ -698,6 +698,10 @@ async function resolveJdk(options) {
   return void 0;
 }
 async function probeSystemJdk(contract) {
+  if (process.env.JAVA_HOME) {
+    const configured = await inspectHome(process.env.JAVA_HOME, contract, "SYSTEM");
+    if (configured) return configured;
+  }
   try {
     const { stdout, stderr } = await run(
       "java",
@@ -843,13 +847,20 @@ var Config = z.object({
   checkoutDir: z.string()
 });
 async function apply(ctx, config) {
+  const platform = platformKey();
+  const linuxGlibc = process.platform !== "linux" || Boolean(
+    process.report.getReport().header?.glibcVersionRuntime
+  );
+  let serviceBundled = false;
   const bundledRoot = fileURLToPath2(new URL("../runtime/", import.meta.url));
   try {
     const manifest = JSON.parse(
       await readFile4(join4(bundledRoot, "manifest.json"), "utf8")
     );
-    if (manifest.platform !== `${process.platform}-${process.arch}`)
+    const matches = manifest.platform ? manifest.platform === `${process.platform}-${process.arch}` : Array.isArray(manifest.platforms) && manifest.platforms.includes(platform) && linuxGlibc;
+    if (!matches)
       throw new Error("\u63D2\u4EF6\u53D1\u884C\u5305\u4E0E\u5F53\u524D\u64CD\u4F5C\u7CFB\u7EDF\u6216 CPU \u67B6\u6784\u4E0D\u5339\u914D");
+    serviceBundled = true;
     config = {
       ...config,
       jarPath: config.jarPath || join4(bundledRoot, "hgdb-service.jar"),
@@ -860,15 +871,11 @@ async function apply(ctx, config) {
     if (error.code !== "ENOENT") throw error;
   }
   const contract = await loadContract();
-  const platform = platformKey();
   const runtimeLock = await loadRuntimeLock();
   const managed = !config.jarPath && Boolean(runtimeLock);
   const runtimeRoot = join4(config.dataDir, "..", "runtime-cache");
   const paths = managed && runtimeLock ? await resolveRuntime(runtimeRoot, runtimeLock) : void 0;
   if (paths) config = { ...config, ...paths };
-  const linuxGlibc = process.platform !== "linux" || Boolean(
-    process.report.getReport().header?.glibcVersionRuntime
-  );
   const supported = Boolean(platform && contract.platforms[platform] && (!managed || linuxGlibc && runtimeLock?.platforms.includes(platform)));
   const cacheDir = config.jdkCacheDir ?? `${config.dataDir}/../jdk-cache`;
   let launcher;
@@ -896,6 +903,7 @@ async function apply(ctx, config) {
         supported
       },
       provisioning,
+      serviceBundled,
       progress
     };
   }
@@ -1221,3 +1229,4 @@ export {
   inject,
   name
 };
+//# sourceMappingURL=host.js.map

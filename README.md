@@ -89,19 +89,17 @@ dsh web: http://192.168.x.x:3080/?token=xxxxxxxx
 
 ### 2.4 从插件市场安装
 
-市场安装没有源码检出，因此 JDK 通过 `contracts/jdk.lock.json` 锁定，构建时复制为 `dist/jdk.lock.json` 随包分发。
+发行包名为 `dsh-hgdb-workbench`。发布到 npm 后，可在目标 Harness profile 中执行：
 
-JDK 解析顺序：
+```bash
+dsh plugin --profile <profile> add dsh-hgdb-workbench@0.1.1
+```
 
-1. 环境变量 `HGDB_JAVA_BIN`
-2. 随包运行时
-3. 受管缓存 `HGDB_JDK_CACHE`
-4. 开发检出 `.runtime/`
-5. 系统 JDK 17
+Java 服务 JAR 随插件安装，不需要启动后再次下载。JDK 不随主包分发：优先使用显式配置、受管缓存、`JAVA_HOME` 或系统 PATH 中经过版本与 CPU 架构检查的 Java 17。已有兼容 Java 时直接启动；没有 Java 时，在工作台点击「安装 Java」，按当前平台下载并校验锁定的 Corretto 17。
 
-前三级都会校验 JDK `release` 文件里的 `IMPLEMENTOR_VERSION`，不一致时标记 `exact=false` 并在工作台显示。全部找不到时不阻断插件加载，总览页会出现「安装运行时」按钮，点击后按当前平台下载并校验 SHA256。
+JDK 版本及下载校验信息由 `contracts/jdk.lock.json` 锁定。服务 JAR 的大小和 SHA256 记录在 `contracts/runtime.lock.json`，启动前再次校验。
 
-支持平台：`darwin-arm64`、`darwin-x64`、`linux-arm64`、`linux-x64`、`win32-x64`。其他平台需显式设置 `HGDB_JAVA_BIN`。
+支持平台：`darwin-arm64`、`darwin-x64`、`linux-arm64`、`linux-x64`、`win32-x64`。Linux 使用 glibc；其他系统或 CPU 不在当前发行清单内。数据库和 `credential.key` 继续保存在插件安装目录之外的 `~/.hgdb/data`。
 
 ### 2.5 卸载插件与数据
 

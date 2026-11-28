@@ -1,5 +1,6 @@
 HGDB Workbench distribution
 Application: UNLICENSED; see package.json.
 Third-party Java notices remain embedded in the service JAR.
+SQLite JDBC is packaged with native libraries for the five contracted desktop platforms; vendor Java classes and license files are unchanged.
 Amazon Corretto retains its vendor licenses and notices.
 Client third-party notices remain in dist/.

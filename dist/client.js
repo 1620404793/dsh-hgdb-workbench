@@ -109022,9 +109022,9 @@ function RuntimeSetup({
   }
   const unsupported = status.contract?.supported === false;
   return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "hgdb-banner", role: "status", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { children: unsupported ? "\u5F53\u524D\u7CFB\u7EDF\u6216 CPU \u6682\u4E0D\u652F\u6301" : status.provisioning ? status.progress || "\u6B63\u5728\u5B89\u88C5\u8FD0\u884C\u73AF\u5883\u2026" : "\u9996\u6B21\u4F7F\u7528\u9700\u4E0B\u8F7D\u8FD0\u884C\u73AF\u5883\u3002" }),
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { children: unsupported ? "\u5F53\u524D\u7CFB\u7EDF\u6216 CPU \u6682\u4E0D\u652F\u6301" : status.provisioning ? status.progress || "\u6B63\u5728\u5B89\u88C5\u8FD0\u884C\u73AF\u5883\u2026" : status.serviceBundled ? "\u9700\u8981 Java 17 \u8FD0\u884C\u73AF\u5883\u3002" : "\u9996\u6B21\u4F7F\u7528\u9700\u4E0B\u8F7D\u8FD0\u884C\u73AF\u5883\u3002" }),
     " ",
-    !unsupported && /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { disabled: status.provisioning, onClick: () => void install59(), children: status.provisioning ? "\u6B63\u5728\u5B89\u88C5" : "\u5B89\u88C5\u8FD0\u884C\u73AF\u5883" }),
+    !unsupported && /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { disabled: status.provisioning, onClick: () => void install59(), children: status.provisioning ? "\u6B63\u5728\u5B89\u88C5" : status.serviceBundled ? "\u5B89\u88C5 Java" : "\u5B89\u88C5\u8FD0\u884C\u73AF\u5883" }),
     (error2 || status.lastError) && /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("p", { role: "alert", children: error2 || status.lastError })
   ] });
 }
@@ -109320,3 +109320,4 @@ zrender/lib/zrender.js:
   *)
 */
 return module.exports;},meta:()=>({})});
+//# sourceMappingURL=client.js.map

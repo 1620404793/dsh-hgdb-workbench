@@ -1,6 +1,6 @@
 {
   "name": "dsh-hgdb-workbench",
-  "version": "0.1.2",
+  "version": "0.1.1",
   "type": "module",
   "license": "UNLICENSED",
   "main": "./dist/host.js",
@@ -67,6 +67,9 @@
     "dist/client.js.LEGAL.txt",
     "dist/runtime.lock.json",
     "THIRD_PARTY_NOTICES.txt",
+    "runtime/hgdb-service.jar",
+    "runtime/manifest.json",
+    "scripts/verify-service.mjs",
     "README.md",
     "screenshots"
   ],
@@ -105,6 +108,7 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "typecheck": "tsc --noEmit",
+    "prepack": "node scripts/verify-service.mjs",
     "market:index": "node scripts/create-market-index.mjs"
   },
   "packageManager": "pnpm@11.25.0"

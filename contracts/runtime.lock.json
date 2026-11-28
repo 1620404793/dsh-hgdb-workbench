@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.1.2",
+  "version": "0.1.1",
   "platforms": [
     "darwin-arm64",
     "darwin-x64",
@@ -9,8 +9,9 @@
     "win32-x64"
   ],
   "service": {
-    "url": "https://github.com/1620404793/dsh-hgdb-workbench/releases/download/v0.1.2/hgdb-service-0.1.2.jar",
-    "bytes": 69554092,
-    "sha256": "8fe0ff7e70b317fba814a874d1451b6aad854cf227e4873612a8360ef8bf1188"
+    "url": "https://github.com/1620404793/dsh-hgdb-workbench/releases/download/v0.1.1/hgdb-service-0.1.1.jar",
+    "bundledPath": "runtime/hgdb-service.jar",
+    "bytes": 58452019,
+    "sha256": "9df97ebcc882d8c5f010421f6160ee229e5b6b40b07788a6fd3c0ee54f04ce87"
   }
 }
