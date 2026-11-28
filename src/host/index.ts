@@ -15,7 +15,6 @@ import {
   type RuntimeState,
 } from "./launcher.ts";
 import {
-  JdkMissingError,
   loadContract,
   platformKey,
   probeSystemJdk,
@@ -169,12 +168,12 @@ export async function apply(
   function report(): RuntimeReport {
     if (!launcher)
       return {
-        phase: "FAILED",
+        phase: provisioning ? "STARTING" : "FAILED",
         available: false,
         restarts: 0,
         lastError: startupError?.message,
         ...baseReport(),
-        provisionRequired: true,
+        provisionRequired: !provisioning,
       };
     return {
       ...launcher.status(),
@@ -234,8 +233,31 @@ export async function apply(
     startupError = undefined;
   }
 
-  // Resolve without downloading. A verified runtime starts immediately; a missing
-  // or mismatched one leaves the plugin up in a recoverable state.
+  function prepareRuntime() {
+    if (disposed || provisioning) return;
+    provisioning = true;
+    startupError = undefined;
+    progress = "正在准备运行环境";
+    provisionTask = (async () => {
+      try {
+        if (managed && runtimeLock && platform) {
+          const installed = await provisionRuntime({ root: runtimeRoot, lock: runtimeLock, platform,
+            signal: cancellation.signal, progress: (value) => { progress = value; } });
+          config = { ...config, ...installed };
+        }
+        const installed = await resolveJdk({ contract, managedDir: cacheDir,
+          overrideJavaBin: config.javaBin, checkoutDir: config.checkoutDir }) ?? await probeSystemJdk(contract)
+          ?? await provisionJdk({ contract, managedDir: cacheDir,
+            signal: cancellation.signal, onProgress: (value) => { progress = value; } });
+        progress = "正在启动服务";
+        await boot(installed);
+      } catch (error) {
+        startupError = error instanceof Error ? error : new Error(String(error));
+        progress = startupError.message;
+      } finally { provisioning = false; }
+    })();
+  }
+
   const resolved =
     (await resolveJdk({
       contract,
@@ -250,18 +272,13 @@ export async function apply(
       startupError = error instanceof Error ? error : new Error(String(error));
     }
   } else {
-    startupError = managed && !supported ? new Error("当前系统或 CPU 不受支持") : managed && !paths
-      ? new Error("运行环境尚未安装，请点击「安装运行环境」。") : new JdkMissingError(
-      `未找到 ${contract.vendor} ${contract.version}，可在工作台点击「安装运行时」自动获取。`,
-      platform ?? `${process.platform}/${process.arch}`,
-      contract,
-    );
+    startupError = supported ? undefined : new Error("当前系统或 CPU 不受支持");
   }
 
   ctx.provide("hgdbGateway", {
     request: (method, path, body, key) => {
       if (!launcher)
-        throw new Error("本地 Java 服务尚未就绪，请先在工作台安装并启动运行时");
+        throw new Error(startupError?.message ?? "本地服务正在准备，请稍候重试");
       return launcher.request(method, path, body, key);
     },
   });
@@ -454,27 +471,7 @@ export async function apply(
                 res.end(JSON.stringify({ code: "UNSUPPORTED_PLATFORM", message: "当前系统或 CPU 不受支持" }));
                 return;
               }
-              provisioning = true;
-              startupError = undefined;
-              progress = "正在准备运行环境";
-              provisionTask = (async () => {
-                try {
-                  if (managed && runtimeLock && platform) {
-                    const installed = await provisionRuntime({ root: runtimeRoot, lock: runtimeLock, platform,
-                      signal: cancellation.signal, progress: (value) => { progress = value; } });
-                    config = { ...config, ...installed };
-                  }
-                  let installed = await resolveJdk({ contract, managedDir: cacheDir,
-                    overrideJavaBin: config.javaBin, checkoutDir: config.checkoutDir });
-                  if (!installed?.exact) installed = await provisionJdk({ contract, managedDir: cacheDir,
-                    signal: cancellation.signal, onProgress: (value) => { progress = value; } });
-                  progress = "正在启动服务";
-                  await boot(installed);
-                } catch (error) {
-                  startupError = error instanceof Error ? error : new Error(String(error));
-                  progress = startupError.message;
-                } finally { provisioning = false; }
-              })();
+              prepareRuntime();
               res.writeHead(202);
               res.end(JSON.stringify({ code: "OK", data: report() }));
               return;
@@ -502,7 +499,7 @@ export async function apply(
                 JSON.stringify({
                   code: installing ? "JAVA_NOT_INSTALLED" : "JAVA_STARTING",
                   message: installing
-                    ? "本地 Java 运行时尚未安装，请在工作台安装后重试"
+                    ? "本地运行环境准备失败，请重试"
                     : "本地 Java 服务正在启动，请稍候重试",
                   requestId: crypto.randomUUID(),
                 }),
@@ -555,4 +552,5 @@ export async function apply(
       }),
     "hgdb: authenticated gateway",
   );
+  if (supported && (!resolved || (managed && !paths))) prepareRuntime();
 }

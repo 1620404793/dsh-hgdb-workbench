@@ -53,6 +53,7 @@ export function HgdbWorkspace() {
   // (no requestIdleCallback), where eager mounting would cause text-query
   // ambiguity.
   useEffect(() => {
+    if (!state.runtime?.available) return;
     const ric = (window as unknown as {
       requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => void;
     }).requestIdleCallback;
@@ -73,7 +74,7 @@ export function HgdbWorkspace() {
       }).cancelIdleCallback;
       if (typeof cic === "function") cic(handle);
     };
-  }, []);
+  }, [Boolean(state.runtime?.available)]);
 
   // Underline indicator that slides between tabs so the bar reads as one
   // continuous strip instead of separated buttons. Measured from the live DOM
@@ -259,7 +260,7 @@ export function HgdbWorkspace() {
           )}
 
           <main role="tabpanel" aria-label={tab}>
-            {allTabs.map((name) => {
+            {Boolean(state.runtime?.available) && allTabs.map((name) => {
               // Current tab renders immediately; visited ones stay mounted but hidden.
               if (name !== tab && !visited.includes(name)) return null;
               return (

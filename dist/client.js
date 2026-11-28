@@ -58,9 +58,10 @@ async function request(path, method = "GET", body, key3, timeoutMs = 65e3) {
     signal: AbortSignal.timeout(timeoutMs)
   });
   if (response.status === 401)
-    throw new Error("\u767B\u5F55\u5DF2\u5931\u6548\uFF0C\u8BF7\u4F7F\u7528\u542F\u52A8\u7EC8\u7AEF\u4E2D\u7684\u672C\u5730\u767B\u5F55\u94FE\u63A5\u91CD\u65B0\u6253\u5F00\u5DE5\u4F5C\u53F0");
+    throw new ApiError("AUTH_REQUIRED", "\u767B\u5F55\u5DF2\u5931\u6548\uFF0C\u8BF7\u4F7F\u7528\u542F\u52A8\u7EC8\u7AEF\u4E2D\u7684\u672C\u5730\u767B\u5F55\u94FE\u63A5\u91CD\u65B0\u6253\u5F00\u5DE5\u4F5C\u53F0");
   if (!response.headers.get("Content-Type")?.includes("application/json"))
-    throw new Error(
+    throw new ApiError(
+      response.status === 403 ? "NO_PERMISSION" : "BAD_RESPONSE",
       response.status === 403 ? "\u8BF7\u6C42\u6765\u6E90\u6216\u6743\u9650\u6821\u9A8C\u5931\u8D25" : "\u670D\u52A1\u8FD4\u56DE\u5F02\u5E38\uFF0C\u8BF7\u68C0\u67E5\u672C\u5730\u670D\u52A1\u72B6\u6001"
     );
   const envelope = await response.json();
@@ -565,6 +566,7 @@ function useWorkspace() {
     try {
       service = await request("/runtime/service");
     } catch (failure) {
+      if (failure instanceof ApiError && ["AUTH_REQUIRED", "NO_PERMISSION"].includes(failure.code)) throw failure;
       if (retryRef.current < 3) {
         const delayMs = 1e3 * 2 ** retryRef.current;
         retryRef.current += 1;
@@ -621,6 +623,7 @@ function useWorkspace() {
     startEventStream();
   }, []);
   (0, import_react2.useEffect)(() => {
+    if (!runtime?.available) return;
     if (loadedTabs.current.has(tab)) {
       if (tab === "\u5DE1\u68C0" && reportsFor.current !== selected)
         void act(() => loadReports(0));
@@ -628,7 +631,7 @@ function useWorkspace() {
     }
     loadedTabs.current.add(tab);
     if (isDataTab(tab)) void act(() => loadTabData(tab));
-  }, [tab]);
+  }, [tab, Boolean(runtime?.available)]);
   const tabRef = (0, import_react2.useRef)(tab);
   tabRef.current = tab;
   useStreamEvent("monitor.alert", () => {
@@ -109022,9 +109025,9 @@ function RuntimeSetup({
   }
   const unsupported = status.contract?.supported === false;
   return /* @__PURE__ */ (0, import_jsx_runtime38.jsxs)("div", { className: "hgdb-banner", role: "status", children: [
-    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { children: unsupported ? "\u5F53\u524D\u7CFB\u7EDF\u6216 CPU \u6682\u4E0D\u652F\u6301" : status.provisioning ? status.progress || "\u6B63\u5728\u5B89\u88C5\u8FD0\u884C\u73AF\u5883\u2026" : status.serviceBundled ? "\u9700\u8981 Java 17 \u8FD0\u884C\u73AF\u5883\u3002" : "\u9996\u6B21\u4F7F\u7528\u9700\u4E0B\u8F7D\u8FD0\u884C\u73AF\u5883\u3002" }),
+    /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("span", { children: unsupported ? "\u5F53\u524D\u7CFB\u7EDF\u6216 CPU \u6682\u4E0D\u652F\u6301" : status.provisioning ? status.progress || "\u6B63\u5728\u5B89\u88C5\u8FD0\u884C\u73AF\u5883\u2026" : error2 || status.lastError ? "\u8FD0\u884C\u73AF\u5883\u51C6\u5907\u5931\u8D25" : "\u6B63\u5728\u51C6\u5907\u8FD0\u884C\u73AF\u5883\u2026" }),
     " ",
-    !unsupported && /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { disabled: status.provisioning, onClick: () => void install59(), children: status.provisioning ? "\u6B63\u5728\u5B89\u88C5" : status.serviceBundled ? "\u5B89\u88C5 Java" : "\u5B89\u88C5\u8FD0\u884C\u73AF\u5883" }),
+    !unsupported && !status.provisioning && (error2 || status.lastError) && /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("button", { onClick: () => void install59(), children: "\u91CD\u8BD5" }),
     (error2 || status.lastError) && /* @__PURE__ */ (0, import_jsx_runtime38.jsx)("p", { role: "alert", children: error2 || status.lastError })
   ] });
 }
@@ -109061,6 +109064,7 @@ function HgdbWorkspace() {
     setVisited((prev) => prev.includes(tab) ? prev : [...prev, tab]);
   }, [tab]);
   (0, import_react37.useEffect)(() => {
+    if (!state.runtime?.available) return;
     const ric = window.requestIdleCallback;
     if (typeof ric !== "function") return;
     const handle = ric(
@@ -109074,7 +109078,7 @@ function HgdbWorkspace() {
       const cic = window.cancelIdleCallback;
       if (typeof cic === "function") cic(handle);
     };
-  }, []);
+  }, [Boolean(state.runtime?.available)]);
   const tabStripRef = (0, import_react37.useRef)(null);
   const tabButtonRefs = (0, import_react37.useRef)(
     {}
@@ -109231,7 +109235,7 @@ function HgdbWorkspace() {
             )
           }
         ),
-        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("main", { role: "tabpanel", "aria-label": tab, children: allTabs.map((name) => {
+        /* @__PURE__ */ (0, import_jsx_runtime39.jsx)("main", { role: "tabpanel", "aria-label": tab, children: Boolean(state.runtime?.available) && allTabs.map((name) => {
           if (name !== tab && !visited.includes(name)) return null;
           return /* @__PURE__ */ (0, import_jsx_runtime39.jsx)(
             "div",

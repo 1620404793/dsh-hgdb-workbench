@@ -73,11 +73,11 @@ export function RuntimeSetup({
           ? "当前系统或 CPU 暂不支持"
           : status.provisioning
             ? status.progress || "正在安装运行环境…"
-          : status.serviceBundled ? "需要 Java 17 运行环境。" : "首次使用需下载运行环境。"}
+          : error || status.lastError ? "运行环境准备失败" : "正在准备运行环境…"}
       </span>{" "}
-      {!unsupported && (
-        <button disabled={status.provisioning} onClick={() => void install()}>
-          {status.provisioning ? "正在安装" : status.serviceBundled ? "安装 Java" : "安装运行环境"}
+      {!unsupported && !status.provisioning && (error || status.lastError) && (
+        <button onClick={() => void install()}>
+          重试
         </button>
       )}
       {(error || status.lastError) && (

@@ -418,9 +418,10 @@ export async function request<T>(
     signal: AbortSignal.timeout(timeoutMs),
   });
   if (response.status === 401)
-    throw new Error("登录已失效，请使用启动终端中的本地登录链接重新打开工作台");
+    throw new ApiError("AUTH_REQUIRED", "登录已失效，请使用启动终端中的本地登录链接重新打开工作台");
   if (!response.headers.get("Content-Type")?.includes("application/json"))
-    throw new Error(
+    throw new ApiError(
+      response.status === 403 ? "NO_PERMISSION" : "BAD_RESPONSE",
       response.status === 403
         ? "请求来源或权限校验失败"
         : "服务返回异常，请检查本地服务状态",

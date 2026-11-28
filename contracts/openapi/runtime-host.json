@@ -3,7 +3,7 @@
   "info": {
     "title": "HGDB Host runtime controls",
     "version": "0.1.1",
-    "description": "Host-owned endpoints require the Harness owner session, same-origin credentials, and the X-HGDB-Request marker for writes. Cookie names are managed by Harness."
+    "description": "The Host automatically prepares missing runtime dependencies when the plugin is enabled. Runtime controls require the Harness owner session, same-origin credentials, and the X-HGDB-Request marker for writes. Cookie names are managed by Harness."
   },
   "servers": [
     {
@@ -39,7 +39,7 @@
     },
     "/runtime/service/provision": {
       "post": {
-        "summary": "Start a verified runtime installation after explicit user action",
+        "summary": "Retry verified runtime preparation after an installation failure",
         "parameters": [
           {
             "name": "X-HGDB-Request",
@@ -131,7 +131,8 @@
             "type": "boolean"
           },
           "provisionRequired": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Runtime preparation is required and no preparation task is currently running."
           },
           "provisioning": {
             "type": "boolean"

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { startEventStream, useStreamEvent } from "./eventStream.ts";
 import {
+  ApiError,
   request,
   type Agent,
   type Datasource,
@@ -292,6 +293,7 @@ export function useWorkspace() {
     try {
       service = await request<Row>("/runtime/service");
     } catch (failure) {
+      if (failure instanceof ApiError && ["AUTH_REQUIRED", "NO_PERMISSION"].includes(failure.code)) throw failure;
       if (retryRef.current < 3) {
         const delayMs = 1000 * 2 ** retryRef.current;
         retryRef.current += 1;
@@ -356,6 +358,7 @@ export function useWorkspace() {
     startEventStream();
   }, []);
   useEffect(() => {
+    if (!runtime?.available) return;
     if (loadedTabs.current.has(tab)) {
       // Reports are instance-scoped: a page loaded for another instance must not stay on screen.
       // Same instance means the cached page is still valid, so no request is made.
@@ -367,7 +370,7 @@ export function useWorkspace() {
     // Only data-owning tabs issue requests; other tabs must not flip `busy`
     // (that would momentarily disable their action buttons on entry).
     if (isDataTab(tab)) void act(() => loadTabData(tab));
-  }, [tab]);
+  }, [tab, Boolean(runtime?.available)]);
   const tabRef = useRef(tab);
   tabRef.current = tab;
   // 总览的告警徽标跟随实时流：新告警只在该 Tab 打开时刷新其数据。

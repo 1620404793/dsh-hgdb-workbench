@@ -95,7 +95,7 @@ dsh web: http://192.168.x.x:3080/?token=xxxxxxxx
 dsh plugin --profile <profile> add dsh-hgdb-workbench@0.1.1
 ```
 
-Java 服务 JAR 随插件安装，不需要启动后再次下载。JDK 不随主包分发：优先使用显式配置、受管缓存、`JAVA_HOME` 或系统 PATH 中经过版本与 CPU 架构检查的 Java 17。已有兼容 Java 时直接启动；没有 Java 时，在工作台点击「安装 Java」，按当前平台下载并校验锁定的 Corretto 17。
+Java 服务 JAR 随插件安装，不需要启动后再次下载。JDK 不随主包分发：插件安装并启用后，优先使用显式配置、受管缓存、`JAVA_HOME` 或系统 PATH 中经过版本与 CPU 架构检查的 Java 17；没有兼容 Java 时，自动按当前系统和 CPU 架构下载、校验并装配锁定的 Corretto 17，然后启动服务并初始化 SQLite，无需点击安装按钮。首次准备需要联网，页面显示进度；失败后可重试。JDK 保存在独立缓存中，不修改系统 Java 或 PATH，重新启用时直接复用。
 
 JDK 版本及下载校验信息由 `contracts/jdk.lock.json` 锁定。服务 JAR 的大小和 SHA256 记录在 `contracts/runtime.lock.json`，启动前再次校验。
 

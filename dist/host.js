@@ -910,12 +910,12 @@ async function apply(ctx, config) {
   function report() {
     if (!launcher)
       return {
-        phase: "FAILED",
+        phase: provisioning ? "STARTING" : "FAILED",
         available: false,
         restarts: 0,
         lastError: startupError?.message,
         ...baseReport(),
-        provisionRequired: true
+        provisionRequired: !provisioning
       };
     return {
       ...launcher.status(),
@@ -950,6 +950,48 @@ async function apply(ctx, config) {
     await startWithLockRetry(launcher);
     startupError = void 0;
   }
+  function prepareRuntime() {
+    if (disposed || provisioning) return;
+    provisioning = true;
+    startupError = void 0;
+    progress = "\u6B63\u5728\u51C6\u5907\u8FD0\u884C\u73AF\u5883";
+    provisionTask = (async () => {
+      try {
+        if (managed && runtimeLock && platform) {
+          const installed2 = await provisionRuntime({
+            root: runtimeRoot,
+            lock: runtimeLock,
+            platform,
+            signal: cancellation.signal,
+            progress: (value) => {
+              progress = value;
+            }
+          });
+          config = { ...config, ...installed2 };
+        }
+        const installed = await resolveJdk({
+          contract,
+          managedDir: cacheDir,
+          overrideJavaBin: config.javaBin,
+          checkoutDir: config.checkoutDir
+        }) ?? await probeSystemJdk(contract) ?? await provisionJdk({
+          contract,
+          managedDir: cacheDir,
+          signal: cancellation.signal,
+          onProgress: (value) => {
+            progress = value;
+          }
+        });
+        progress = "\u6B63\u5728\u542F\u52A8\u670D\u52A1";
+        await boot(installed);
+      } catch (error) {
+        startupError = error instanceof Error ? error : new Error(String(error));
+        progress = startupError.message;
+      } finally {
+        provisioning = false;
+      }
+    })();
+  }
   const resolved = await resolveJdk({
     contract,
     managedDir: cacheDir,
@@ -963,16 +1005,12 @@ async function apply(ctx, config) {
       startupError = error instanceof Error ? error : new Error(String(error));
     }
   } else {
-    startupError = managed && !supported ? new Error("\u5F53\u524D\u7CFB\u7EDF\u6216 CPU \u4E0D\u53D7\u652F\u6301") : managed && !paths ? new Error("\u8FD0\u884C\u73AF\u5883\u5C1A\u672A\u5B89\u88C5\uFF0C\u8BF7\u70B9\u51FB\u300C\u5B89\u88C5\u8FD0\u884C\u73AF\u5883\u300D\u3002") : new JdkMissingError(
-      `\u672A\u627E\u5230 ${contract.vendor} ${contract.version}\uFF0C\u53EF\u5728\u5DE5\u4F5C\u53F0\u70B9\u51FB\u300C\u5B89\u88C5\u8FD0\u884C\u65F6\u300D\u81EA\u52A8\u83B7\u53D6\u3002`,
-      platform ?? `${process.platform}/${process.arch}`,
-      contract
-    );
+    startupError = supported ? void 0 : new Error("\u5F53\u524D\u7CFB\u7EDF\u6216 CPU \u4E0D\u53D7\u652F\u6301");
   }
   ctx.provide("hgdbGateway", {
     request: (method, path, body, key) => {
       if (!launcher)
-        throw new Error("\u672C\u5730 Java \u670D\u52A1\u5C1A\u672A\u5C31\u7EEA\uFF0C\u8BF7\u5148\u5728\u5DE5\u4F5C\u53F0\u5B89\u88C5\u5E76\u542F\u52A8\u8FD0\u884C\u65F6");
+        throw new Error(startupError?.message ?? "\u672C\u5730\u670D\u52A1\u6B63\u5728\u51C6\u5907\uFF0C\u8BF7\u7A0D\u5019\u91CD\u8BD5");
       return launcher.request(method, path, body, key);
     }
   });
@@ -1120,46 +1158,7 @@ async function apply(ctx, config) {
               res.end(JSON.stringify({ code: "UNSUPPORTED_PLATFORM", message: "\u5F53\u524D\u7CFB\u7EDF\u6216 CPU \u4E0D\u53D7\u652F\u6301" }));
               return;
             }
-            provisioning = true;
-            startupError = void 0;
-            progress = "\u6B63\u5728\u51C6\u5907\u8FD0\u884C\u73AF\u5883";
-            provisionTask = (async () => {
-              try {
-                if (managed && runtimeLock && platform) {
-                  const installed2 = await provisionRuntime({
-                    root: runtimeRoot,
-                    lock: runtimeLock,
-                    platform,
-                    signal: cancellation.signal,
-                    progress: (value) => {
-                      progress = value;
-                    }
-                  });
-                  config = { ...config, ...installed2 };
-                }
-                let installed = await resolveJdk({
-                  contract,
-                  managedDir: cacheDir,
-                  overrideJavaBin: config.javaBin,
-                  checkoutDir: config.checkoutDir
-                });
-                if (!installed?.exact) installed = await provisionJdk({
-                  contract,
-                  managedDir: cacheDir,
-                  signal: cancellation.signal,
-                  onProgress: (value) => {
-                    progress = value;
-                  }
-                });
-                progress = "\u6B63\u5728\u542F\u52A8\u670D\u52A1";
-                await boot(installed);
-              } catch (error) {
-                startupError = error instanceof Error ? error : new Error(String(error));
-                progress = startupError.message;
-              } finally {
-                provisioning = false;
-              }
-            })();
+            prepareRuntime();
             res.writeHead(202);
             res.end(JSON.stringify({ code: "OK", data: report() }));
             return;
@@ -1175,7 +1174,7 @@ async function apply(ctx, config) {
             res.end(
               JSON.stringify({
                 code: installing ? "JAVA_NOT_INSTALLED" : "JAVA_STARTING",
-                message: installing ? "\u672C\u5730 Java \u8FD0\u884C\u65F6\u5C1A\u672A\u5B89\u88C5\uFF0C\u8BF7\u5728\u5DE5\u4F5C\u53F0\u5B89\u88C5\u540E\u91CD\u8BD5" : "\u672C\u5730 Java \u670D\u52A1\u6B63\u5728\u542F\u52A8\uFF0C\u8BF7\u7A0D\u5019\u91CD\u8BD5",
+                message: installing ? "\u672C\u5730\u8FD0\u884C\u73AF\u5883\u51C6\u5907\u5931\u8D25\uFF0C\u8BF7\u91CD\u8BD5" : "\u672C\u5730 Java \u670D\u52A1\u6B63\u5728\u542F\u52A8\uFF0C\u8BF7\u7A0D\u5019\u91CD\u8BD5",
                 requestId: crypto.randomUUID()
               })
             );
@@ -1222,6 +1221,7 @@ async function apply(ctx, config) {
     }),
     "hgdb: authenticated gateway"
   );
+  if (supported && (!resolved || managed && !paths)) prepareRuntime();
 }
 export {
   Config,
