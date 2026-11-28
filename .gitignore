@@ -1,0 +1,12 @@
+/artifacts/
+**/node_modules/
+**/target/
+*.java
+*.class
+*.jar
+*.tgz
+*.zip
+.env
+*.db
+credential.key
+.DS_Store

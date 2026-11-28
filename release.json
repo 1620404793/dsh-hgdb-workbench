@@ -1,0 +1,16 @@
+{
+  "packageName": "dsh-hgdb-workbench",
+  "version": "0.1.1",
+  "sourceBranch": "feature_hg",
+  "javaMajor": 17,
+  "distribution": "release-assets",
+  "published": false,
+  "artifacts": [
+    {
+      "file": "dsh-hgdb-workbench-0.1.1-darwin-arm64.tgz",
+      "platform": "darwin-arm64",
+      "bytes": 638480603,
+      "sha256": "68583ee37c7740e224b39d7fdcf1e00fd4d0988b956e388d1c3b86d929c3fbb4"
+    }
+  ]
+}
