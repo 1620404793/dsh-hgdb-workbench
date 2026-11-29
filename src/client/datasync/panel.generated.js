@@ -954,5 +954,18 @@ function registerSyncScopePanel(ctx){
  ctx.slots.inject('sidebar.panellist',()=>ctx.slots.register({name:'sidebar.panellist',id:SYNC_PANEL_ID,order:45,label:()=>EXPERT_NAME},syncPanelIcon));
 }
 
-  return { SyncExpertPanel };
+  return {
+    SyncExpertPanel,
+    // 工作台版界面（src/client/datasync/SyncExpertView.tsx）直接复用的分析逻辑。
+    logic: {
+      REQUIREMENT_SCENARIOS,
+      normalizeProject,
+      buildScenarioAnalysis,
+      buildScenarioMarkdown,
+      searchKnowledgeForProject,
+      buildKnowledgeSolutionMarkdown,
+      buildKnowledgeAppendixMarkdown,
+      PROVIDED_LOGOS,
+    },
+  };
 }

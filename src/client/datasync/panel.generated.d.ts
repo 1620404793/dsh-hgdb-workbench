@@ -1,4 +1,5 @@
 import type React from "react";
+import type { SyncExpertLogic } from "./SyncExpertView.tsx";
 
 /** 内嵌的「瀚高同步技术专家」版本号（来自 vendor/hgdb_datasync/package.json）。 */
 export declare const DATASYNC_VERSION: string;
@@ -14,4 +15,6 @@ export declare const DATASYNC_VERSION: string;
  */
 export declare function createSyncExpert(react: typeof React): {
   SyncExpertPanel: React.ComponentType;
+  /** 分析逻辑，供工作台版界面 SyncExpertView 使用。 */
+  logic: SyncExpertLogic;
 };

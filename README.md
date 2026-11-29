@@ -229,9 +229,9 @@ scripts/uninstall-plugin.sh --data-only
 
 ### 3.6 同步
 
-![同步页](screenshots/06-sync.png)
+![同步方案评估页](screenshots/06-sync.png)
 
-内嵌「瀚高同步技术专家」面板，提供工作台概览、项目信息、需求分析报告和方案规划。
+内嵌「瀚高同步技术专家」，概览展示同步链路与场景，评估按项目信息、需求分析报告、同步方案三步进行。
 
 面板基于内嵌知识库整理业务需求、类型映射要点与风险清单，产出需求报告和规划文档。
 
@@ -284,7 +284,7 @@ scripts/uninstall-plugin.sh --data-only
 
 ### 4.3 方案规划
 
-![同步页](screenshots/06-sync.png)
+![同步方案评估页](screenshots/06-sync.png)
 
 1. 打开「同步」，进入「瀚高同步技术专家」
 2. **项目信息** — 填写数据库类型、数据规模与业务窗口

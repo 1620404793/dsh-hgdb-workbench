@@ -12,6 +12,7 @@ import taskBulkCss from "./task-bulk.css";
 import brandIconsCss from "./brand-icons.css";
 import keyframesCss from "./keyframes.css";
 import brandFontsCss from "./brand-fonts.css";
+import datasyncCss from "./datasync/datasync.css";
 import { CDC_READINESS_CSS, TASK_MENU_CSS } from "./taskMenuCss.ts";
 // Keep the supplied visual language while isolating it from the real DSH shell.
 // frame.css is last so the V6.2 shell (sidebar/topbar/underline tabs) wins over
@@ -31,10 +32,11 @@ import { CDC_READINESS_CSS, TASK_MENU_CSS } from "./taskMenuCss.ts";
 // cards inherit an 11px font. Scoping stops at that container so the prototype
 // renders exactly as the standalone HTML does.
 //
-// `.syncscope-panel` is the same kind of boundary for the embedded 瀚高同步技术专家
-// panel (「同步」tab): it ships its own complete stylesheet scoped to that class, so
-// the workbench's generic button/input/table rules must not reach inside it.
-export const styles = `@scope (.hgdb) to (.sy-proto, .syncscope-panel) {
+// `.dsx` is the same kind of boundary for the 「同步」tab (瀚高同步技术专家). Its
+// stylesheet (datasync/datasync.css) is appended unscoped below; every selector
+// in it starts with `.dsx`, and the workbench's generic button/input/table rules
+// stop at that container. `.syncscope-panel` remains for the original vendor panel.
+export const styles = `@scope (.hgdb) to (.sy-proto, .syncscope-panel, .dsx) {
 ${prototypeCss.replaceAll(":root", ":scope").replace(/\bbody\s*\{/g, ":scope {")}
 ${workspaceCss}
 ${inspectionCss}
@@ -50,5 +52,6 @@ ${brandIconsCss}
 }
 ${keyframesCss}
 ${brandFontsCss}
+${datasyncCss}
 ${TASK_MENU_CSS}
 ${CDC_READINESS_CSS}`;
